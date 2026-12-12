@@ -101,7 +101,7 @@ input:focus,select:focus{border-color:var(--strong);outline:none}
 .ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
 .grp{font-size:13px;font-weight:700;color:var(--cardMute);margin:10px 0 6px}
 .thc{position:relative}
-.thp{width:100%;border:3px solid transparent;border-radius:16px;background:var(--tb);color:var(--ti);padding:10px 8px 8px;display:grid;gap:6px;justify-items:center;font-weight:700;font-size:14px;min-height:96px}
+.thp{width:100%;border:3px solid transparent;border-radius:16px;background:var(--tb);box-shadow:0 0 0 1px rgba(0,0,0,.1),0 4px 10px -6px rgba(0,0,0,.3);color:var(--ti);padding:10px 8px 8px;display:grid;gap:6px;justify-items:center;font-weight:700;font-size:14px;min-height:96px}
 .thp .mini{display:flex;gap:2px}
 .thp .mini svg{width:30px;height:30px}
 .thc.on .thp{border-color:var(--cardInk);box-shadow:0 0 0 2px var(--card) inset}
@@ -250,7 +250,7 @@ ar: {
   how: 'إزاي بتشتغل؟', how1: 'اكتب الأسامي واختار الديزاين.', how2: 'ابعت اللينك على الجروب.', how3: 'كل واحد يدوس على اسمه ويشوف هيجيب هدية لمين. النتايج متشفرة، ومحدش يقدر يشوفها ولا حتى المنظّم.',
   newDraw: 'قرعة جديدة', title: 'اسم المناسبة أو الجروب', titlePh: 'مثلاً: كريسماس العيلة ٢٠٢٦',
   people: 'المشاركين', namePh: 'اكتب اسم واضغط ضيف', add: 'ضيف', noNames: 'لسه مفيش أسامي', count: '{n} من ٢٠', max: 'وصلت للحد الأقصى',
-  design: 'الديزاين', xmas: 'كريسماس', other: 'مناسبات تانية', listen: 'اسمع الموسيقى',
+  design: 'الديزاين', xmas: 'كريسماس إديشن', other: 'مناسبات تانية', listen: 'اسمع الموسيقى',
   settings: 'إعدادات', budget: 'الميزانية', budgetPh: 'مثلاً: ٥٠٠ جنيه', date: 'ميعاد التبادل',
   view: 'النتيجة تتشاف', viewOnce: 'مرة واحدة', viewAgain: 'أكتر من مرة', viewAgainHint: 'كل واحد يختار كود من ٤ أرقام يفتح بيه النتيجة تاني.',
   musicOn: 'موسيقى للي بيسحب', method: 'طريقة السحب', multiLbl: 'حد يسحب لأكتر من شخص', multiHint: 'زي الأب أو الأم يسحبوا للأولاد من نفس الموبايل. لو مقفولة، كل موبايل يسحب مرة واحدة بس.', drewFor: 'سحبت من الموبايل ده لـ: {n}', drawMore: 'تقدر تسحب لحد تاني.', pairsLbl: 'ميطلعوش لبعض', pairsHint: 'زي الزوج والزوجة أو الإخوات.', fixedLbl: 'محددين مسبقاً', fixedHint: 'لو عايز حد معين يطلعله شخص معين.', choose: 'اختار', errPair: 'اختار اسمين مختلفين.', exists: 'موجودة بالفعل',
@@ -272,7 +272,7 @@ en: {
   how: 'How does it work?', how1: 'Add the names and pick a design.', how2: 'Send the link to your group.', how3: 'Everyone taps their name to see who they’re giving a gift to. Results are encrypted, so nobody can see them, not even the organizer.',
   newDraw: 'New draw', title: 'Occasion or group name', titlePh: 'e.g. Family Christmas 2026',
   people: 'Participants', namePh: 'Type a name, then Add', add: 'Add', noNames: 'No names yet', count: '{n} of 20', max: 'Limit reached',
-  design: 'Design', xmas: 'Christmas', other: 'Other occasions', listen: 'Play music',
+  design: 'Design', xmas: 'Christmas edition', other: 'Other occasions', listen: 'Play music',
   settings: 'Settings', budget: 'Budget', budgetPh: 'e.g. $25', date: 'Exchange date',
   view: 'Result can be seen', viewOnce: 'Once', viewAgain: 'More than once', viewAgainHint: 'Each person picks a 4-digit code to open their result again.',
   musicOn: 'Music for players', method: 'Draw method', multiLbl: 'One person can draw for others', multiHint: 'e.g. a parent drawing for their kids on one phone. When off, each phone draws only once.', drewFor: 'Drawn on this phone for: {n}', drawMore: 'You can draw for someone else.', pairsLbl: 'Keep apart', pairsHint: 'e.g. couples or siblings.', fixedLbl: 'Pre-set', fixedHint: 'If someone must get a specific person.', choose: 'Choose', errPair: 'Pick two different names.', exists: 'Already added',
@@ -299,10 +299,18 @@ const THEMES = {
     v: { sky1: "#ffffff", sky2: "#fdeee0", bg: "#fff8f0", bg2: "rgba(255,255,255,.88)", line: "rgba(200,30,50,.18)", ink: "#0f3d2b", soft: "#3f5f50", acc: "#d62839", acc2: "#ff5c6c", accInk: "#ffffff", card: "#ffffff", cardInk: "#16261e", cardMute: "#5f6b64", cardLine: "#efe2d6", strong: "#137a46", dot1: "rgba(214,40,57,.45)", dot2: "rgba(242,182,50,.6)", fl: "#d9e6f2" },
     colors: ["#e3263b", "#1f9d55", "#f2b632", "#0f6b3c", "#ff7a7a", "#ffffff"], gift: ["#e3263b", "#b0182b", "#f2b632", "#c98f17"],
     deco: "lights", fx: 0, scene: "forest", moon: "", shapes: ["bauble", "gift", "star", "bell", "stocking", "candy"], song: "jingle" },
+  night: { xmas: 1, name: { ar: "ليلة الكريسماس", en: "Christmas night" }, scheme: "dark",
+    v: { sky1: "#071d24", sky2: "#0f4a3c", bg: "#0c3527", bg2: "rgba(10,48,38,.82)", line: "rgba(120,200,160,.28)", ink: "#fff8ec", soft: "#d3e7dc", acc: "#f5c04a", acc2: "#ffd978", accInk: "#2a1f05", card: "#fffaf0", cardInk: "#1f1b16", cardMute: "#6a6258", cardLine: "#eadfcd", strong: "#1a7a55", dot1: "rgba(255,255,255,.5)", dot2: "rgba(245,192,74,.45)" },
+    colors: ["#f5c04a", "#e3263b", "#2fd08f", "#fff1d6", "#6fd0ff", "#ff7a7a"], gift: ["#e3263b", "#a8162a", "#f5c04a", "#c98f17"],
+    deco: "lights", fx: 0, scene: "forestN", moon: "", shapes: ["bauble", "gift", "star", "bell", "stocking", "candy"], song: "joy" },
   snow: { xmas: 1, name: { ar: "شتا أبيض", en: "White winter" }, scheme: "light",
     v: { sky1: "#ffffff", sky2: "#d9ebff", bg: "#f4f9ff", bg2: "rgba(255,255,255,.88)", line: "rgba(40,100,200,.18)", ink: "#13315c", soft: "#3f5a80", acc: "#2f6fd6", acc2: "#5b95f0", accInk: "#ffffff", card: "#ffffff", cardInk: "#13233d", cardMute: "#5b6a82", cardLine: "#dde8f6", strong: "#1f5fbf", dot1: "rgba(47,111,214,.35)", dot2: "rgba(242,182,50,.55)", fl: "#9cc4f0" },
     colors: ["#2f7de1", "#f2b632", "#7cc4ff", "#1d4e89", "#ffd978", "#ffffff"], gift: ["#2f7de1", "#1d58b0", "#f2b632", "#c98f17"],
     deco: "lights", fx: 1, scene: "village", moon: "", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "wewish" },
+  frost: { xmas: 1, name: { ar: "ليلة التلج", en: "Snowy night" }, scheme: "dark",
+    v: { sky1: "#081333", sky2: "#2a4f94", bg: "#0f2142", bg2: "rgba(16,34,72,.8)", line: "rgba(170,200,255,.3)", ink: "#f3f7ff", soft: "#d0dcf3", acc: "#7fd8ff", acc2: "#c4efff", accInk: "#0a1a33", card: "#f7fbff", cardInk: "#111c30", cardMute: "#5b6a82", cardLine: "#dbe5f3", strong: "#1f5fae", dot1: "rgba(255,255,255,.55)", dot2: "rgba(160,220,255,.35)" },
+    colors: ["#ffffff", "#4cc3ff", "#f5c04a", "#e3263b", "#6ee7c5", "#a78bfa"], gift: ["#f3f7ff", "#bccbe4", "#4cc3ff", "#2a8fc8"],
+    deco: "lights", fx: 1, scene: "villageN", moon: "full", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "silent" },
   ginger: { xmas: 1, name: { ar: "بيت الجنجربريد", en: "Gingerbread" }, scheme: "light",
     v: { sky1: "#fffaf2", sky2: "#ffe2c4", bg: "#fff4e6", bg2: "rgba(255,255,255,.85)", line: "rgba(160,80,40,.2)", ink: "#4a2614", soft: "#7a5038", acc: "#c8202f", acc2: "#ef4a57", accInk: "#ffffff", card: "#ffffff", cardInk: "#2a1a10", cardMute: "#7b6352", cardLine: "#f0dfcb", strong: "#1f8a4c", dot1: "rgba(200,32,47,.4)", dot2: "rgba(31,138,76,.4)", fl: "#ffffff" },
     colors: ["#d62839", "#1f9d55", "#f2b632", "#e39b5f", "#ff9fc4", "#ffffff"], gift: ["#1f9d55", "#13723c", "#d62839", "#a51b29"],
@@ -395,6 +403,20 @@ function sceneSvg(th) {
     for (let i = 0; i < 7; i++) { const x = 90 + i * 170 + r() * 50; s += house(x, 340 - r() * 10, 70 + r() * 30, 52 + r() * 22, ["#2f7de1", "#ffffff", "#1d4e89"][i % 3], "#f2b632", "#ffd166", "snow"); }
     s += hill(380, 28, "#f4f8fe", 4);
     for (const x of [30, 120, 1080, 1175]) s += pineTree(x, 430, 190 + r() * 40, "#2f6fd6");
+  } else if (th.scene === "forestN") {
+    s += hill(250, 60, "#1b5e4b", 1, 220);
+    for (let i = 0; i < 26; i++) s += pineTree(i * 48 + r() * 20, 290 - r() * 30, 60 + r() * 40, "#1f6d56");
+    s += hill(320, 40, "#123f33", 3);
+    for (let i = 0; i < 14; i++) { const x = i * 92 + r() * 40, h = 120 + r() * 60, y = 350; s += pineTree(x, y, h, "#0d3329"); if (r() > .45) for (let j = 0; j < 6; j++) { const yy = y - h * (.15 + j * .12), ww = h * .55 * (.55 - j * .07); s += `<circle cx="${F(x + (j % 2 ? 1 : -1) * ww * r())}" cy="${F(yy)}" r="3.2" fill="${th.colors[(i + j) % th.colors.length]}"/>`; } }
+    s += hill(392, 22, "#082820", 5);
+    for (const x of [40, 140, 1060, 1170]) s += pineTree(x, 430, 230 + r() * 40, "#061f19");
+  } else if (th.scene === "villageN") {
+    s += hill(260, 70, "#7d9fd6", .5, 200);
+    for (let i = 0; i < 20; i++) s += pineTree(i * 64 + r() * 20, 280 - r() * 20, 50 + r() * 30, "#4f74b3");
+    s += hill(320, 45, "#c9dbf5", 2.2);
+    for (let i = 0; i < 7; i++) { const x = 90 + i * 170 + r() * 50; s += house(x, 340 - r() * 10, 70 + r() * 30, 52 + r() * 22, ["#3b5998", "#5a4e8c", "#2f6f8f"][i % 3], "#24345e", "#ffd166", "snow"); }
+    s += hill(380, 28, "#eef4fd", 4);
+    for (const x of [30, 120, 1080, 1175]) s += pineTree(x, 430, 190 + r() * 40, "#2c4f86") + pineTree(x, 430, 170, "rgba(255,255,255,.18)");
   } else if (th.scene === "ginger") {
     s += hill(280, 40, "#ffd3ad", 1);
     for (let i = 0; i < 6; i++) { const x = 100 + i * 200 + r() * 40; s += house(x, 350, 100 + r() * 30, 70 + r() * 20, "#c27a45", "#8a4a26", "#ffd166", "", 1); }
@@ -450,6 +472,8 @@ function drawDeco(th) {
 /* ================= الموسيقى (بتتعزف على الجهاز، ألحان تراثية وألحان أصلية) ================= */
 const SONGS = {
   jingle: { tempo: 150, inst: "bell", perc: "S.S.S.S.", notes: "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4 R:2" },
+  joy: { tempo: 116, inst: "bell", perc: "", notes: "C6:1 B5:.75 A5:.25 G5:1.5 F5:.5 E5:1 D5:1 C5:1.5 G5:.5 A5:1.5 A5:.5 B5:1.5 B5:.5 C6:2.5 R:.5 C6:.5 C6:.5 B5:.5 A5:.5 G5:.5 G5:.75 F5:.25 E5:.5 C6:.5 C6:.5 B5:.5 A5:.5 G5:.5 G5:.75 F5:.25 E5:.5 E5:.5 E5:.5 E5:.5 E5:.5 E5:.25 F5:.25 G5:1.5 F5:.25 E5:.25 D5:.5 D5:.5 D5:.5 D5:.25 E5:.25 F5:1.5 E5:.25 D5:.25 C5:.5 C6:1 A5:.5 G5:.75 F5:.25 E5:.5 F5:.5 E5:1 D5:1 C5:2 R:1" },
+  silent: { tempo: 96, inst: "box", perc: "", notes: "G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6" },
   wewish: { tempo: 170, inst: "box", perc: "", notes: "G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:2 R:2" },
   deck: { tempo: 128, inst: "marimba", perc: "", notes: "G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 R:2" },
   hijaz: { tempo: 104, inst: "pluck", perc: "D.T.T.D.T.", notes: "D5:.5 Eb5:.5 F#5:1 G5:.5 F#5:.5 Eb5:1 D5:.5 Eb5:.5 F#5:.5 G5:.5 A5:2 Bb5:.5 A5:.5 G5:.5 F#5:.5 G5:1 F#5:.5 Eb5:.5 D5:3 R:1 A4:.5 D5:.5 Eb5:.5 D5:.5 F#5:1 Eb5:1 D5:.5 C5:.5 Bb4:.5 C5:.5 D5:2 G5:.5 F#5:.5 Eb5:.5 F#5:.5 G5:.5 A5:.5 G5:.5 F#5:.5 Eb5:1 D5:3" },

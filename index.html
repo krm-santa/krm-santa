@@ -505,7 +505,7 @@ const SONGS = {
 const songSrc = (key) => ["music/" + key + ".mp3"];
 const songPage = s => WP + encodeURIComponent(s.p);
 // الموسيقى بتتشغل بـ Web Audio: الآيفون بيوقفه لوحده لما حد يخرج من الصفحة، وبيسمح بالتحكم في الصوت
-const BUILD = "v7.5";
+const BUILD = "v7.6";
 // وضع التشخيص: افتح الموقع وفي آخر اللينك ?debug
 const DBG = /[?&]debug\b/.test(location.search), dlog = [];
 const dbg = m => { if (!DBG) return; dlog.unshift(new Date().toLocaleTimeString("en-GB") + " " + m); dlog.length = 8; };
@@ -538,6 +538,12 @@ const Music = {
     this.ctx.resume().catch(() => {});
     this.play(key, pos);
   },
+  // نوطّي الصوت بسرعة قبل ما الآيفون يقطعه، علشان مايطلعش صوت صفير
+  fade(to) {
+    if (!this.gain || !this.ctx) return;
+    const g = this.gain.gain, t = this.ctx.currentTime;
+    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + .06); } catch { g.value = to; }
+  },
   pos() { return this.buf && this.ctx ? Math.max(0, this.ctx.currentTime - this.t0) % this.buf.duration : 0; },
   // نحمّل الملف بدري علشان يشتغل على طول أول ما حد يدوس
   warm(key) {
@@ -566,9 +572,11 @@ const Music = {
 document.addEventListener("visibilitychange", () => {
   dbg(document.hidden ? "page hidden" : "page visible");
   if (!Music.ctx) return;
-  if (document.hidden) { if (Music.playing) Music.stale = true; Music.ctx.suspend().catch(() => {}); }
+  if (document.hidden) { if (Music.playing) Music.stale = true; Music.fade(0); const c = Music.ctx; setTimeout(() => c.suspend().catch(() => {}), 90); }
 });
-addEventListener("pagehide", () => { if (Music.playing) Music.stale = true; Music.ctx?.suspend().catch(() => {}); });
+addEventListener("blur", () => { if (Music.playing) { dbg("blur"); Music.fade(0); } });
+addEventListener("focus", () => { if (Music.playing && !document.hidden && !Music.stale && Music.ctx?.state === "running") { dbg("focus"); Music.fade(.8); } });
+addEventListener("pagehide", () => { if (Music.playing) Music.stale = true; Music.fade(0); Music.ctx?.suspend().catch(() => {}); });
 // الآيفون بيسمح للصوت يبدأ بس لما الواحد يشيل صباعه بعد الدوسة (مش أول ما يلمس)
 const onTap = fn => { addEventListener("touchend", fn, true); addEventListener("click", fn, true); return () => { removeEventListener("touchend", fn, true); removeEventListener("click", fn, true); }; };
 onTap(e => { dbg("tap " + e.type); if (!e.target.closest?.("#musBtn")) Music.revive(); });

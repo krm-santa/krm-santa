@@ -324,15 +324,15 @@ const THEMES = {
   night: { xmas: 1, name: { ar: "ليلة الكريسماس", en: "Christmas night" }, scheme: "dark",
     v: { sky1: "#071d24", sky2: "#0f4a3c", bg: "#0c3527", bg2: "rgba(10,48,38,.82)", line: "rgba(120,200,160,.28)", ink: "#fff8ec", soft: "#d3e7dc", acc: "#f5c04a", acc2: "#ffd978", accInk: "#2a1f05", card: "#fffaf0", cardInk: "#1f1b16", cardMute: "#6a6258", cardLine: "#eadfcd", strong: "#1a7a55", dot1: "rgba(255,255,255,.5)", dot2: "rgba(245,192,74,.45)" },
     colors: ["#f5c04a", "#e3263b", "#2fd08f", "#fff1d6", "#6fd0ff", "#ff7a7a"], gift: ["#e3263b", "#a8162a", "#f5c04a", "#c98f17"],
-    deco: "lights", fx: 0, scene: "forestN", moon: "", shapes: ["bauble", "gift", "star", "bell", "stocking", "candy"], song: "joy" },
+    deco: "lights", fx: 0, scene: "forestN", moon: "", shapes: ["bauble", "gift", "star", "bell", "stocking", "candy"], song: "night" },
   snow: { xmas: 1, name: { ar: "شتا أبيض", en: "White winter" }, scheme: "light",
     v: { sky1: "#ffffff", sky2: "#d9ebff", bg: "#f4f9ff", bg2: "rgba(255,255,255,.88)", line: "rgba(40,100,200,.18)", ink: "#13315c", soft: "#3f5a80", acc: "#2f6fd6", acc2: "#5b95f0", accInk: "#ffffff", card: "#ffffff", cardInk: "#13233d", cardMute: "#5b6a82", cardLine: "#dde8f6", strong: "#1f5fbf", dot1: "rgba(47,111,214,.35)", dot2: "rgba(242,182,50,.55)", fl: "#9cc4f0" },
     colors: ["#2f7de1", "#f2b632", "#7cc4ff", "#1d4e89", "#ffd978", "#ffffff"], gift: ["#2f7de1", "#1d58b0", "#f2b632", "#c98f17"],
-    deco: "lights", fx: 1, scene: "village", moon: "", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "wewish" },
+    deco: "lights", fx: 1, scene: "village", moon: "", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "snow" },
   frost: { xmas: 1, name: { ar: "ليلة التلج", en: "Snowy night" }, scheme: "dark",
     v: { sky1: "#081333", sky2: "#2a4f94", bg: "#0f2142", bg2: "rgba(16,34,72,.8)", line: "rgba(170,200,255,.3)", ink: "#f3f7ff", soft: "#d0dcf3", acc: "#7fd8ff", acc2: "#c4efff", accInk: "#0a1a33", card: "#f7fbff", cardInk: "#111c30", cardMute: "#5b6a82", cardLine: "#dbe5f3", strong: "#1f5fae", dot1: "rgba(255,255,255,.55)", dot2: "rgba(160,220,255,.35)" },
     colors: ["#ffffff", "#4cc3ff", "#f5c04a", "#e3263b", "#6ee7c5", "#a78bfa"], gift: ["#f3f7ff", "#bccbe4", "#4cc3ff", "#2a8fc8"],
-    deco: "lights", fx: 1, scene: "villageN", moon: "full", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "silent" },
+    deco: "lights", fx: 1, scene: "villageN", moon: "full", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "frost" },
   ginger: { xmas: 1, name: { ar: "بيت الجنجربريد", en: "Gingerbread" }, scheme: "light",
     v: { sky1: "#fffaf2", sky2: "#ffe2c4", bg: "#fff4e6", bg2: "rgba(255,255,255,.85)", line: "rgba(160,80,40,.2)", ink: "#4a2614", soft: "#7a5038", acc: "#c8202f", acc2: "#ef4a57", accInk: "#ffffff", card: "#ffffff", cardInk: "#2a1a10", cardMute: "#7b6352", cardLine: "#f0dfcb", strong: "#1f8a4c", dot1: "rgba(200,32,47,.4)", dot2: "rgba(31,138,76,.4)", fl: "#ffffff" },
     colors: ["#d62839", "#1f9d55", "#f2b632", "#e39b5f", "#ff9fc4", "#ffffff"], gift: ["#1f9d55", "#13723c", "#d62839", "#a51b29"],
@@ -495,17 +495,17 @@ function drawDeco(th) {
 const WP = "https://commons.wikimedia.org/wiki/File:";
 const SONGS = {
   jingle: { t: "Jingle Bells", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "Jingle_Bells_(ISRC_USUAN1100187).mp3" },
-  joy: { t: "Joy to the World", by: "U.S. Air Force Band of Mid-America", lic: "Public domain", p: "Joy_to_the_World_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3" },
-  silent: { t: "Silent Night", by: "Singing Sergeants, U.S. Air Force Band", lic: "Public domain", p: "Silent_Night_(1990)_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" },
-  wewish: { t: "We Wish You a Merry Christmas", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3" },
+  night: { t: "Christmas", by: "Pixabay", lic: "Pixabay Content License", url: "https://pixabay.com/music/" },
+  snow: { t: "Christmas", by: "Pixabay", lic: "Pixabay Content License", url: "https://pixabay.com/music/" },
+  frost: { t: "Christmas", by: "Pixabay", lic: "Pixabay Content License", url: "https://pixabay.com/music/" },
   deck: { t: "Deck the Halls", by: "U.S. Air Force Band", lic: "Public domain", p: "Deck_the_Halls_(USAFB_Concert_Band).ogg" },
   hijaz: { t: "Desert City", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "Desert_City_(ISRC_USUAN1100564).mp3" },
-  party: { t: "Monkeys Spinning Monkeys", by: "Kevin MacLeod", lic: "CC BY 4.0", p: "Kevin_MacLeod_~_Monkeys_Spinning_Monkeys.ogg" }
+  party: { t: "Party", by: "Pixabay", lic: "Pixabay Content License", url: "https://pixabay.com/music/" }
 };
 const songSrc = (key) => ["music/" + key + ".mp3"];
-const songPage = s => WP + encodeURIComponent(s.p);
+const songPage = s => s.url || WP + encodeURIComponent(s.p);
 // الموسيقى بتتشغل بـ Web Audio: الآيفون بيوقفه لوحده لما حد يخرج من الصفحة، وبيسمح بالتحكم في الصوت
-const BUILD = "v7.6";
+const BUILD = "v7.7";
 // وضع التشخيص: افتح الموقع وفي آخر اللينك ?debug
 const DBG = /[?&]debug\b/.test(location.search), dlog = [];
 const dbg = m => { if (!DBG) return; dlog.unshift(new Date().toLocaleTimeString("en-GB") + " " + m); dlog.length = 8; };
@@ -605,7 +605,7 @@ function setLang(l, save) {
   document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   $("#homeLink").innerHTML = t("brand");
   $("#lngBtn").textContent = t("lang"); $("#lngBtn").setAttribute("aria-label", t("langName"));
-  $("#foot").innerHTML = `<div>${t("dev")} <span style="opacity:.45;font-size:10px">${BUILD}</span></div><details class="cred"><summary>♪ ${t("credits")}</summary><ul dir="ltr">${Object.values(SONGS).map(x => `<li><a href="${songPage(x)}" target="_blank" rel="noopener">${x.t}</a> — ${x.by} · ${x.lic}</li>`).join("")}</ul><div dir="ltr">Source: Wikimedia Commons</div></details>`;
+  $("#foot").innerHTML = `<div>${t("dev")} <span style="opacity:.45;font-size:10px">${BUILD}</span></div><details class="cred"><summary>♪ ${t("credits")}</summary><ul dir="ltr">${Object.values(SONGS).filter(x => !x.url).map(x => `<li><a href="${songPage(x)}" target="_blank" rel="noopener">${x.t}</a> — ${x.by} · ${x.lic}</li>`).join("")}<li>+ music from <a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay</a></li></ul><div dir="ltr">Source: Wikimedia Commons, Pixabay</div></details>`;
   $("#demoTag").textContent = t("demo"); $("#demoTag").hidden = !DEMO;
   musUi();
 }

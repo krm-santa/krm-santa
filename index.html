@@ -167,6 +167,19 @@ details.set[open]{padding-bottom:14px}
 .it.dim svg{opacity:.32;filter:grayscale(.7)}
 .it.dim .lb{opacity:.55}
 .it.mine .lb{box-shadow:0 0 0 3px var(--acc)}
+.shot{margin:12px 0 0;padding:10px 12px;border:2px dashed var(--acc);border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--cardInk);font-weight:700}
+.warnS{font-size:14px;font-weight:700}
+.field.one{display:flex;justify-content:center;padding-top:30px}.field.one .it{--r:0deg!important;--x:0px!important;--y:0px!important;--s:1.35!important}
+.soloGo{display:flex;justify-content:center;margin-top:34px}
+.exp{font-size:11px;opacity:.55}
+.snd{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.snd li{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;border-top:1px solid var(--cardLine);padding-top:10px}
+.snd b{font-size:17px;overflow-wrap:anywhere}
+.snd .st{font-size:13px;color:var(--cardMute);text-align:end}
+.snd .st.ok{color:var(--strong);font-weight:700}
+.snd .r{grid-column:1/-1;display:flex;gap:6px}
+.snd .r input{flex:1;min-width:0;direction:ltr;text-align:start}
+.snd .r .btn{min-height:44px;padding:8px 14px}
 .box{max-width:620px;margin:10px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:center}
 .box button{background:none;border:0;color:var(--acc);text-decoration:underline;font-weight:700;min-height:44px}
 .done{max-width:620px;margin:12px auto 0;background:var(--acc);color:var(--accInk);border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:17px}
@@ -267,6 +280,10 @@ ar: {
   lockMsg: 'سحبت من الموبايل ده باسم {n}.', allDone: 'كل الناس سحبت!',
   budgetTag: 'الميزانية: <b>{v}</b>', dateTag: 'التبادل: <b>{v}</b>',
   badLink: 'اللينك ده مش مظبوط', badLinkSub: 'اطلب اللينك تاني من المنظّم.', notFound: 'القرعة دي مش موجودة', netErr: 'مش قادرين نوصل', netErrSub: 'اتأكد من النت وجرب تاني.', slow: 'النت بطيء', slowSub: 'اقفل الصفحة وافتحها تاني.', home: 'الرئيسية', loading: 'لحظة…',
+  linkMode: 'اللينك', linkGroup: 'لينك واحد للجروب', linkSolo: 'لينك لكل شخص', linkSoloHint: 'كل واحد يوصله لينك خاص بيه يفتح اسمه بس. الأرقام والإيميلات بتفضل على موبايلك بس.',
+  sendTitle: 'ابعت لكل واحد لينكه', sendSub: 'اكتب رقم الواتساب أو الإيميل ودوس ابعت. لو سبته فاضي، هتختار الشخص من الواتساب.', contactPh: 'واتساب أو إيميل', send: 'ابعت', sentMark: 'اتبعت', drewMark: 'سحب ✓', links: 'اللينكات',
+  soloWa: '🎁 {t}\nأهلاً {n}! ده لينك السحب الخاص بيك، متبعتهوش لحد:\n{u}', soloHi: 'أهلاً {n}', soloOpen: 'افتح هديتك', soloGone: 'اللينك ده اتفتح قبل كده. لو مش انت اللي فتحته، كلّم المنظّم.',
+  notYou: 'لو مش انت، ارجع، عشان اسم صاحبه هيتقفل.', shot: '📸 خد سكرين شوت دلوقتي، مش هتقدر تشوفها تاني.', expires: 'تتمسح {d}',
   dev: 'المطوّر K R M', credits: 'الموسيقى', musFail: 'الموسيقى مش راضية تشتغل دلوقتي', demo: 'نسخة تجريبية', remove: 'شيل', lang: 'EN', music: 'موسيقى', langName: 'English'
 },
 en: {
@@ -289,6 +306,10 @@ en: {
   lockMsg: 'This phone already drew as {n}.', allDone: 'Everyone has drawn!',
   budgetTag: 'Budget: <b>{v}</b>', dateTag: 'Exchange: <b>{v}</b>',
   badLink: 'This link isn’t right', badLinkSub: 'Ask the organizer to send it again.', notFound: 'This draw doesn’t exist', netErr: 'Can’t connect', netErrSub: 'Check your connection and try again.', slow: 'Slow connection', slowSub: 'Close the page and open it again.', home: 'Home', loading: 'One moment…',
+  linkMode: 'Links', linkGroup: 'One group link', linkSolo: 'A link per person', linkSoloHint: 'Each person gets a private link that opens only their name. Phone numbers and emails stay on your phone.',
+  sendTitle: 'Send each person their link', sendSub: 'Add a WhatsApp number or email and tap Send. Leave it empty to pick the contact in WhatsApp.', contactPh: 'WhatsApp or email', send: 'Send', sentMark: 'Sent', drewMark: 'Drew ✓', links: 'Links',
+  soloWa: '🎁 {t}\nHi {n}! This is your private draw link, don’t share it:\n{u}', soloHi: 'Hi {n}', soloOpen: 'Open your gift', soloGone: 'This link was already opened. If it wasn’t you, tell the organizer.',
+  notYou: 'If this isn’t you, go back: their name would be locked.', shot: '📸 Take a screenshot now. You won’t be able to see it again.', expires: 'Deleted {d}',
   dev: 'Made by K R M', credits: 'Music', musFail: 'Music could not load right now', demo: 'Demo', remove: 'Remove', lang: 'ع', music: 'Music', langName: 'العربية'
 }};
 let LANG = ls.get("ss-lang", null) || "ar";
@@ -553,6 +574,14 @@ async function seal(key, gid, i, text) {
   return { iv: b64e(iv), ct: b64e(ct) };
 }
 const unseal = async (key, gid, i, s) => { const v = td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(s.iv), additionalData: te.encode(gid + ":" + i) }, key, b64d(s.ct))); if (v[0] === "[") try { return JSON.parse(v); } catch {} return [v]; };
+const sha = async str => new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(str)));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+// لينك لكل شخص: من سر واحد بنطلع مفتاح التشفير، وتوكن بيثبت إن صاحب اللينك هو اللي بيسحب
+async function soloKeys(gid, sec) {
+  const key = await aesKey((await sha("ss-k:" + gid + ":" + sec)).slice(0, 16));
+  const tok = b64e((await sha("ss-t:" + gid + ":" + sec)).slice(0, 18));
+  return { key, tok, th: hex(await sha(tok)) };
+}
 const pinHash = async (gid, i, code) => b64e(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode("ss-pin:" + gid + ":" + i + ":" + code))));
 // توزيع عشوائي: محدش لنفسه، وفي كل جولة كل واحد بياخد شخص مختلف (سحب متعدد = كذا جولة)
 function perm(allow) {
@@ -603,7 +632,7 @@ const mock = {
     this.subs.add(f); addEventListener("storage", f); setTimeout(f, 120);
     return () => { this.subs.delete(f); removeEventListener("storage", f); };
   },
-  async claim(gid, i, extra) { const d = this.all(), s = d[gid]?.slots[i]; if (!s) throw new Error("missing"); if (s.claimed) return null; const copy = { ...s }; Object.assign(s, { claimed: true }, extra); this.save(d); return copy; }
+  async claim(gid, i, extra) { const d = this.all(), s = d[gid]?.slots[i]; if (!s) throw new Error("missing"); if (s.claimed) return null; if (s.th && hex(await sha(extra.tok || "")) !== s.th) throw new Error("denied"); const copy = { ...s }; Object.assign(s, { claimed: true }, extra); this.save(d); return copy; }
 };
 async function fire(cfg) {
   const V = "10.12.2";
@@ -640,7 +669,14 @@ async function fire(cfg) {
 let dbp;
 const getDb = () => dbp ||= (DEMO ? Promise.resolve(mock) : fire(CFG.firebase));
 
-const linkFor = g => location.href.split("#")[0] + "#" + g.gid + "." + g.k;
+const base = () => location.href.split("#")[0];
+const linkFor = g => base() + "#" + g.gid + "." + g.k;
+const soloLink = (g, i) => base() + "#" + g.gid + "." + g.links[i] + "." + i;
+const expDate = date => { const d = date ? new Date(date + "T12:00:00") : new Date(); d.setDate(d.getDate() + (date ? 30 : 90)); return d; };
+const shortDate = ms => new Date(ms).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+// رقم مصري زي 010... يتحول لـ 2010... علشان wa.me
+const waNum = v => { let n = v.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""); if (n.startsWith("00")) n = n.slice(2); else if (/^0\d{10}$/.test(n)) n = "2" + n; return n.length >= 8 ? n : ""; };
+const sendHref = (contact, title, text) => { const c = (contact || "").trim(); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return "mailto:" + encodeURIComponent(c) + "?subject=" + encodeURIComponent("🎁 " + title) + "&body=" + encodeURIComponent(text); const n = waNum(c); return "https://wa.me/" + n + "?text=" + encodeURIComponent(text); };
 const fmtDate = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { weekday: "long", day: "numeric", month: "long" }); };
 const infoTags = g => [g.budget && `<span>${t("budgetTag", { v: esc(g.budget) })}</span>`, g.date && `<span>${t("dateTag", { v: esc(fmtDate(g.date)) })}</span>`].filter(Boolean).join("");
 const waLink = (title, url) => "https://wa.me/?text=" + encodeURIComponent(t("waText", { t: title, u: url }));
@@ -651,7 +687,7 @@ async function copy(txt) {
 
 /* ================= صفحة المنظّم ================= */
 let unsub = null, draft = null;
-const freshDraft = () => ({ title: "", names: [], theme: "pine", budget: "", date: "", mode: "once", music: true, multi: false, pairs: [], fixed: [] });
+const freshDraft = () => ({ title: "", names: [], theme: "pine", budget: "", date: "", mode: "once", music: true, multi: false, solo: false, pairs: [], fixed: [] });
 function home() {
   draft = Object.assign(freshDraft(), ls.get("ss-draft2", {}));
   applyTheme(draft.theme);
@@ -688,9 +724,12 @@ function home() {
         <div class="seg" id="mode"><button type="button" data-m="once" class="${d.mode === "once" ? "on" : ""}">${t("viewOnce")}</button><button type="button" data-m="again" class="${d.mode === "again" ? "on" : ""}">${t("viewAgain")}</button></div>
         <p class="hint" id="modeHint">${d.mode === "again" ? t("viewAgainHint") : ""}</p>
         <label class="sw" for="music">${t("musicOn")}<input type="checkbox" id="music" role="switch"${d.music ? " checked" : ""}></label>
+        <span class="lbl">${t("linkMode")}</span>
+        <div class="seg" id="lmode"><button type="button" data-l="0" class="${d.solo ? "" : "on"}">${t("linkGroup")}</button><button type="button" data-l="1" class="${d.solo ? "on" : ""}">${t("linkSolo")}</button></div>
+        <p class="hint" id="lmodeHint">${d.solo ? t("linkSoloHint") : ""}</p>
         <div class="sub"><span class="lbl">${t("method")}</span>
-          <label class="sw" for="multi" style="margin-top:6px">${t("multiLbl")}<input type="checkbox" id="multi" role="switch"${d.multi ? " checked" : ""}></label>
-          <p class="hint">${t("multiHint")}</p>
+          <div id="multiWrap"${d.solo ? " hidden" : ""}><label class="sw" for="multi" style="margin-top:6px">${t("multiLbl")}<input type="checkbox" id="multi" role="switch"${d.multi ? " checked" : ""}></label>
+          <p class="hint">${t("multiHint")}</p></div>
           <label>${t("pairsLbl")}</label><p class="hint">${t("pairsHint")}</p>
           <div class="pick" data-kind="pairs"><select aria-label="1"></select><select aria-label="2"></select><button type="button" class="btn">${t("add")}</button></div>
           <div class="prs" id="prs-pairs"></div>
@@ -739,6 +778,7 @@ function home() {
   $("#set").ontoggle = e => ls.set("ss-set-open", e.target.open);
   $("#mode").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; d.mode = b.dataset.m; save(); $("#mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("#modeHint").textContent = d.mode === "again" ? t("viewAgainHint") : ""; };
   $("#multi").onchange = e => { d.multi = e.target.checked; save(); };
+  $("#lmode").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; d.solo = b.dataset.l === "1"; save(); $("#lmode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("#lmodeHint").textContent = d.solo ? t("linkSoloHint") : ""; $("#multiWrap").hidden = d.solo; };
   document.querySelectorAll(".pick").forEach(pk => pk.querySelector(".btn").onclick = () => {
     const [x, y] = [...pk.querySelectorAll("select")].map(el => el.value), k = pk.dataset.kind;
     err.textContent = "";
@@ -768,16 +808,22 @@ function home() {
     const go = $("#go"); go.disabled = true; go.innerHTML = `<span class="spin"></span> ${t("creating")}`;
     try {
       const db = await getDb();
-      const gid = newId(), raw = rnd(16), key = await aesKey(raw);
-      const slots = await Promise.all(d.names.map(async (name, i) => ({ i, name, claimed: false, ...(await seal(key, gid, i, JSON.stringify(to[i].map(r => d.names[r])))) })));
+      const gid = newId(), solo = !!d.solo, expireAt = expDate(d.date);
+      const raw = rnd(16), gkey = await aesKey(raw), secs = d.names.map(() => b64e(rnd(16)));
+      const slots = await Promise.all(d.names.map(async (name, i) => {
+        const sk = solo ? await soloKeys(gid, secs[i]) : null;
+        const sealed = await seal(sk ? sk.key : gkey, gid, i, JSON.stringify(to[i].map(r => d.names[r])));
+        return { i, name, claimed: false, ...sealed, ...(sk ? { th: sk.th } : {}), expireAt };
+      }));
       const title = d.title.trim();
-      await db.create(gid, { title, budget: d.budget.trim(), date: d.date, count: d.names.length, theme: d.theme, lang: LANG, music: !!d.music, mode: d.mode, extra: { multi: !!d.multi } }, slots);
-      const g = { gid, k: b64e(raw) };
+      await db.create(gid, { title, budget: d.budget.trim(), date: d.date, count: d.names.length, theme: d.theme, lang: LANG, music: !!d.music, mode: d.mode, expireAt, extra: { multi: !solo && !!d.multi, ...(solo ? { solo: true } : {}) } }, slots);
+      const g = solo ? { gid, solo: true, links: secs, names: d.names.slice() } : { gid, k: b64e(raw) };
+      const rec = { ...g, title, n: d.names.length, at: Date.now(), theme: d.theme, exp: +expireAt };
       const games = ls.get("ss-games", []);
-      games.unshift({ ...g, title, n: d.names.length, at: Date.now(), theme: d.theme });
+      games.unshift(rec);
       ls.set("ss-games", games.slice(0, 20));
-      draft = freshDraft(); Object.assign(draft, { theme: d.theme, mode: d.mode, music: d.music, multi: d.multi }); ls.set("ss-draft2", draft);
-      done(g, title);
+      draft = freshDraft(); Object.assign(draft, { theme: d.theme, mode: d.mode, music: d.music, multi: d.multi, solo: d.solo }); ls.set("ss-draft2", draft);
+      solo ? sendPage(rec) : done(g, title);
     } catch (x) {
       console.error(x); err.textContent = t("errSave");
       go.disabled = false; go.textContent = t("create");
@@ -797,22 +843,53 @@ function done(g, title) {
   $("#again").onclick = () => home();
   gamesList();
 }
+function sendPage(g) {
+  const sentKey = "ss-sent-" + g.gid, contacts = ls.get("ss-contacts", {});
+  const sent = ls.get(sentKey, {});
+  const row = (name, i) => {
+    const text = t("soloWa", { t: g.title, n: name, u: soloLink(g, i) });
+    return `<li data-i="${i}"><b dir="auto">${esc(name)}</b><span class="st${sent[i] ? " ok" : ""}" id="st${i}">${sent[i] ? t("sentMark") + " ✓" : ""}</span>
+      <div class="r"><input type="text" inputmode="email" autocomplete="off" placeholder="${t("contactPh")}" value="${esc(contacts[name] || "")}" aria-label="${t("contactPh")} ${esc(name)}">
+      <a class="btn wa" target="_blank" rel="noopener" href="${esc(sendHref(contacts[name], g.title, text))}">${t("send")}</a><button class="btn ghost" type="button" data-cp="${i}">${t("copy")}</button></div></li>`;
+  };
+  const f = $("#f");
+  f.outerHTML = `<div class="card" id="f"><h2 dir="auto">${esc(g.title)}</h2><h3>${t("sendTitle")}</h3><p class="hint">${t("sendSub")}</p>
+    <ul class="snd">${g.names.map(row).join("")}</ul>
+    <button class="btn ghost big" id="again" type="button" style="margin-top:16px">${t("newDraw")}</button></div>`;
+  const box = $("#f");
+  box.addEventListener("input", e => {
+    const li = e.target.closest("li[data-i]"); if (!li) return;
+    const i = +li.dataset.i, name = g.names[i], v = e.target.value.trim();
+    const c = ls.get("ss-contacts", {}); if (v) c[name] = v; else delete c[name]; ls.set("ss-contacts", c);
+    li.querySelector("a").href = sendHref(v, g.title, t("soloWa", { t: g.title, n: name, u: soloLink(g, i) }));
+  });
+  box.addEventListener("click", e => {
+    const cp = e.target.closest("[data-cp]"); if (cp) { copy(soloLink(g, +cp.dataset.cp)); return; }
+    const a = e.target.closest("a.wa"); if (!a) return;
+    const i = +a.closest("li").dataset.i, m = ls.get(sentKey, {}); m[i] = 1; ls.set(sentKey, m);
+    const st = $("#st" + i); if (!st.classList.contains("drew")) { st.className = "st ok"; st.textContent = t("sentMark") + " ✓"; }
+  });
+  $("#again").onclick = () => home();
+  getDb().then(db => { unsub?.(); unsub = db.watch(g.gid, (gm, sl) => { if (!gm) return; sl.forEach(s => { const st = $("#st" + s.i); if (st && s.claimed) { st.className = "st ok drew"; st.textContent = t("drewMark"); } }); }); }).catch(() => {});
+  scrollTo(0, 0);
+}
 function gamesList() {
   const el = $("#games"); if (!el) return;
   const games = ls.get("ss-games", []);
   if (!games.length) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<h3>${t("mine")}</h3><ul>${games.map((g, i) => `<li><strong><i style="background:${(THEMES[g.theme] || THEMES.pine).v.bg}"></i>${esc(g.title)}</strong><span class="empty">${t("people_n", { n: num(g.n) })} · ${esc(new Date(g.at).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" }))}</span>
-    <div class="mini"><a class="btn" href="#${esc(g.gid + "." + g.k)}">${t("follow")}</a><a class="btn wa" href="${esc(waLink(g.title, linkFor(g)))}" target="_blank" rel="noopener">${t("wa")}</a><button class="btn ghost" data-cp="${i}" type="button">${t("copy")}</button></div></li>`).join("")}</ul>`;
-  el.onclick = e => { const b = e.target.closest("[data-cp]"); if (b) copy(linkFor(games[+b.dataset.cp])); };
+  el.innerHTML = `<h3>${t("mine")}</h3><ul>${games.map((g, i) => `<li><strong><i style="background:${(THEMES[g.theme] || THEMES.pine).v.bg}"></i>${esc(g.title)}</strong><span class="empty">${t("people_n", { n: num(g.n) })} · ${esc(new Date(g.at).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" }))}${g.exp ? ` <span class="exp">· ${esc(t("expires", { d: shortDate(g.exp) }))}</span>` : ""}</span>
+    <div class="mini">${g.solo ? `<button class="btn" data-sp="${i}" type="button">${t("links")}</button>` : `<a class="btn" href="#${esc(g.gid + "." + g.k)}">${t("follow")}</a><a class="btn wa" href="${esc(waLink(g.title, linkFor(g)))}" target="_blank" rel="noopener">${t("wa")}</a><button class="btn ghost" data-cp="${i}" type="button">${t("copy")}</button>`}</div></li>`).join("")}</ul>`;
+  el.onclick = e => { const b = e.target.closest("[data-cp]"); if (b) copy(linkFor(games[+b.dataset.cp])); const sp = e.target.closest("[data-sp]"); if (sp) sendPage(games[+sp.dataset.sp]); };
 }
 
 /* ================= صفحة السحب ================= */
 function msg(h, p) { app.innerHTML = `<div class="wrap msg"><h2>${h}</h2><p>${p}</p><a class="btn main" href="#">${t("home")}</a></div>`; }
-async function drawPage(gid, k) {
+async function drawPage(gid, k, soloI) {
   musAllowed = false; musUi();
-  let key;
-  try { const raw = b64d(k); if (raw.length !== 16) throw 0; key = await aesKey(raw); } catch { msg(t("badLink"), t("badLinkSub")); return; }
+  const isSolo = soloI !== undefined;
+  let key, tok;
+  try { const raw = b64d(k); if (raw.length !== 16) throw 0; if (isSolo) ({ key, tok } = await soloKeys(gid, k)); else key = await aesKey(raw); } catch { msg(t("badLink"), t("badLinkSub")); return; }
   app.innerHTML = `<p class="msg"><span class="spin"></span><br>${t("loading")}</p>`;
   let db;
   try { db = await getDb(); } catch (x) { console.error(x); msg(t("netErr"), t("netErrSub")); return; }
@@ -824,15 +901,16 @@ async function drawPage(gid, k) {
   const again = () => game.mode === "again", multi = () => !!game.extra?.multi;
   const render = () => {
     const th = THEMES[THEME];
-    const mineL = mineList(), locked = !multi() && mineL.length > 0;
+    const mineL = mineList(), locked = !isSolo && !multi() && mineL.length > 0;
+    const me = isSolo ? slots.find(s => s.i === soloI) : null;
     const drawn = slots.filter(s => s.claimed).length, n = slots.length;
     const r = seeded(hashStr(gid));
-    const order = slots.map(s => ({ s, o: r() })).sort((a, b) => a.o - b.o).map(x => x.s);
+    const order = isSolo ? [me] : slots.map(s => ({ s, o: r() })).sort((a, b) => a.o - b.o).map(x => x.s);
     const items = order.map(s => {
       const rr = seeded(hashStr(gid + ":" + s.i)), shape = th.shapes[Math.floor(rr() * th.shapes.length)];
       const pal = th.colors.map(c => ({ c, o: rr() })).sort((a, b) => a.o - b.o).map(x => x.c);
       if (/^#ff[ef]/i.test(pal[0])) pal.push(pal.shift());
-      const mine = mineL.includes(s.name), canAgain = s.claimed && again() && (mine || !locked);
+      const mine = mineL.includes(s.name), canAgain = s.claimed && (isSolo ? (again() || !!ls.get(resKey, {})[s.i]) : again() && (mine || !locked));
       const dis = s.claimed ? !canAgain : locked;
       return `<button class="it${s.claimed ? " dim" : ""}${mine ? " mine" : ""}" data-i="${s.i}" style="--r:${F(rr() * 24 - 12)}deg;--y:${Math.round(rr() * 34)}px;--x:${Math.round(rr() * 24 - 12)}px;--s:${F(.84 + rr() * .32)}" ${dis ? "disabled" : ""}>${shapeSvg(shape, pal.slice(0, 3))}<span class="lb" dir="auto">${esc(s.name)}</span><span class="st">${s.claimed ? (canAgain ? t("seeAgain") : t("drew")) : ""}</span></button>`;
     }).join("");
@@ -844,16 +922,18 @@ async function drawPage(gid, k) {
     </section>
     <section class="wrap">
       ${drawn === n ? `<div class="done">${t("allDone")}</div>` : ""}
-      ${locked && drawn < n ? `<div class="box">${t("lockMsg", { n: esc(mineL[0]) })}</div>` : ""}
-      ${multi() && mineL.length && drawn < n ? `<div class="box">${t("drewFor", { n: esc(mineL.join("، ")) })}<br>${t("drawMore")}</div>` : ""}
-      ${drawn < n && !locked ? `<h2 class="ask">${t("pick")}</h2>` : ""}
-      <div class="field">${items}</div>
+      ${!isSolo && locked && drawn < n ? `<div class="box">${t("lockMsg", { n: esc(mineL[0]) })}</div>` : ""}
+      ${!isSolo && multi() && mineL.length && drawn < n ? `<div class="box">${t("drewFor", { n: esc(mineL.join("، ")) })}<br>${t("drawMore")}</div>` : ""}
+      ${isSolo ? `<h2 class="ask" dir="auto">${t("soloHi", { n: esc(me.name) })}</h2>${me.claimed && !again() && !ls.get(resKey, {})[me.i] && !mineL.includes(me.name) ? `<div class="box">${t("soloGone")}</div>` : ""}` : drawn < n && !locked ? `<h2 class="ask">${t("pick")}</h2>` : ""}
+      <div class="field${isSolo ? " one" : ""}">${items}</div>
+      ${isSolo && !me.claimed ? `<div class="soloGo"><button class="btn main big" id="soloGo" type="button">${t("soloOpen")}</button></div>` : ""}
     </section>`;
     $(".field").onclick = e => {
       const b = e.target.closest(".it:not(:disabled)"); if (!b || busy) return;
       const s = slots.find(x => x.i === +b.dataset.i);
       s.claimed ? review(s) : confirmPick(s);
     };
+    $("#soloGo")?.addEventListener("click", () => { if (!busy) confirmPick(me); });
   };
   const sheet = (title, body, onYes) => {
     ov.hidden = false;
@@ -872,8 +952,8 @@ async function drawPage(gid, k) {
   };
   const pinInput = `<input class="pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">`;
   const readPin = () => { const v = ($("#pin")?.value || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)); if (!/^\d{4}$/.test(v)) throw { ui: t("code4") }; return v; };
-  const confirmPick = s => sheet(t("youAre", { n: esc(s.name) }), `<p>${again() ? t("codeNote") : t("onceNote")}</p>${again() ? pinInput : ""}`, async () => {
-    const extra = {};
+  const confirmPick = s => sheet(isSolo ? t("soloOpen") : t("youAre", { n: esc(s.name) }), `${isSolo ? "" : `<p class="warnS">${t("notYou")}</p>`}<p>${again() ? t("codeNote") : t("onceNote")}</p>${again() ? pinInput : ""}`, async () => {
+    const extra = isSolo ? { tok } : {};
     let code;
     if (again()) { code = readPin(); extra.pin = await pinHash(gid, s.i, code); }
     const d = await db.claim(gid, s.i, extra);
@@ -899,7 +979,7 @@ async function drawPage(gid, k) {
     ov.hidden = false;
     ov.innerHTML = `<div class="rv" role="dialog" aria-modal="true"><div class="gb">${giftBig(THEMES[THEME])}</div>
       <div class="tagc"><small>${t(target.length > 1 ? "giftsFor" : "giftFor", { n: esc(name) })}</small>${target.map(x => `<strong>${esc(x)}</strong>`).join("")}${infoTags(game) ? `<div class="tags">${infoTags(game)}</div>` : ""}
-      <p>${again() ? t("againWarn") : t("onceWarn")}</p><button class="btn main big" id="ok">${t("gotIt")}</button></div></div>`;
+      ${again() ? `<p>${t("againWarn")}</p>` : `<p class="shot">${t("shot")}</p>`}<button class="btn main big" id="ok">${t("gotIt")}</button></div></div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => $(".rv")?.classList.add("open")));
     $("#ok").onclick = closeOv;
   };
@@ -908,6 +988,7 @@ async function drawPage(gid, k) {
     clearTimeout(timer);
     if (e) { console.error(e); msg(t("netErr"), t("netErrSub")); return; }
     if (!g) { msg(t("notFound"), t("badLinkSub")); return; }
+    if (!!g.extra?.solo !== isSolo || (isSolo && !sl.some(s => s.i === soloI))) { msg(t("badLink"), t("badLinkSub")); return; }
     first = false; game = g; slots = sl;
     if (!langSet) { langSet = true; if (!ls.get("ss-lang", null) && g.lang) setLang(g.lang); applyTheme(g.theme); }
     if (g.music && !musicHooked) {
@@ -924,9 +1005,9 @@ function closeOv() { ov.hidden = true; ov.innerHTML = ""; route.redraw?.(); }
 function route() {
   unsub?.(); unsub = null; ov.hidden = true; ov.innerHTML = ""; route.redraw = null;
   const h = decodeURIComponent(location.hash.slice(1));
-  const m = h.match(/^([\w-]{10,40})\.([\w-]{16,40})$/);
+  const m = h.match(/^([\w-]{10,40})\.([\w-]{16,40})(?:\.(\d{1,2}))?$/);
   if (Music.on) Music.stop();
-  if (m) { route.current = m[1]; setLang(ls.get("ss-lang", null) || LANG); drawPage(m[1], m[2]); }
+  if (m) { route.current = m[1]; setLang(ls.get("ss-lang", null) || LANG); drawPage(m[1], m[2], m[3] === undefined ? undefined : +m[3]); }
   else { route.current = null; setLang(LANG); home(); }
   scrollTo(0, 0);
 }

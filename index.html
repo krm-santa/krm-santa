@@ -505,17 +505,14 @@ const SONGS = {
 const songSrc = (key) => ["music/" + key + ".mp3"];
 const songPage = s => s.url || WP + encodeURIComponent(s.p);
 // الموسيقى بتتشغل بـ Web Audio: الآيفون بيوقفه لوحده لما حد يخرج من الصفحة، وبيسمح بالتحكم في الصوت
-const BUILD = "v7.7";
-// وضع التشخيص: افتح الموقع وفي آخر اللينك ?debug
-const DBG = /[?&]debug\b/.test(location.search), dlog = [];
-const dbg = m => { if (!DBG) return; dlog.unshift(new Date().toLocaleTimeString("en-GB") + " " + m); dlog.length = 8; };
+const BUILD = "v7.8";
 const Music = {
   ctx: null, gain: null, files: {}, buf: null, bufKey: null, src: null, key: null, playing: false, tok: 0, t0: 0, stale: false,
   get on() { return this.playing; },
   newCtx() {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-    const c = this.ctx = new C(); dbg("ctx new " + c.state);
-    c.onstatechange = () => { dbg("ctx " + c.state); if (c === this.ctx && c.state === "interrupted") this.stale = true; };
+    const c = this.ctx = new C();
+    c.onstatechange = () => { if (c === this.ctx && c.state === "interrupted") this.stale = true; };
     this.gain = c.createGain(); this.gain.gain.value = .8; this.gain.connect(c.destination);
     return true;
   },
@@ -530,7 +527,7 @@ const Music = {
     if (!this.playing || !this.ctx) return;
     if (!this.stale && this.ctx.state === "running") return;
     const key = this.key, old = this.ctx, pos = this.pos();
-    dbg("revive from " + old.state + " @" + pos.toFixed(1));
+   
     this.stop(true);
     try { old.close(); } catch {}
     this.ctx = null; this.stale = false;
@@ -553,16 +550,16 @@ const Music = {
   async play(key, at = 0) {
     const sk = THEMES[key]?.song; if (!SONGS[sk] || !this.ensure()) return;
     this.stop(true);
-    const tok = this.tok, ctx = this.ctx; this.key = key; this.playing = true; musUi(); dbg("play " + sk);
+    const tok = this.tok, ctx = this.ctx; this.key = key; this.playing = true; musUi();
     try {
       if (this.bufKey !== sk) { const ab = await this.warm(key); const buf = await new Promise((ok, no) => { const r = ctx.decodeAudioData(ab.slice(0), ok, no); if (r && r.then) r.then(ok, no); }); this.buf = buf; this.bufKey = sk; }
       if (tok !== this.tok || ctx !== this.ctx) return;
       const s = ctx.createBufferSource(); s.buffer = this.buf; s.loop = true; s.connect(this.gain);
-      const off = at % this.buf.duration; s.start(0, off); this.t0 = ctx.currentTime - off; this.src = s; dbg("started, ctx " + ctx.state);
-    } catch (e) { dbg("ERR " + (e && (e.name || e.message))); if (tok === this.tok) { this.stop(); toast(t("musFail"), true); } }
+      const off = at % this.buf.duration; s.start(0, off); this.t0 = ctx.currentTime - off; this.src = s;
+    } catch (e) { if (tok === this.tok) { this.stop(); toast(t("musFail"), true); } }
   },
   stop(quiet) {
-    if (this.playing) dbg("stop");
+    if (this.playing)
     this.tok++;
     if (this.src) { try { this.src.stop(); } catch {} try { this.src.disconnect(); } catch {} this.src = null; }
     this.playing = false; this.key = null; if (!quiet) musUi();
@@ -570,18 +567,16 @@ const Music = {
 };
 // لما الموبايل يقفل أو حد يخرج من الصفحة، الموسيقى تقف، وترجع مع أول دوسة
 document.addEventListener("visibilitychange", () => {
-  dbg(document.hidden ? "page hidden" : "page visible");
+ 
   if (!Music.ctx) return;
   if (document.hidden) { if (Music.playing) Music.stale = true; Music.fade(0); const c = Music.ctx; setTimeout(() => c.suspend().catch(() => {}), 90); }
 });
-addEventListener("blur", () => { if (Music.playing) { dbg("blur"); Music.fade(0); } });
-addEventListener("focus", () => { if (Music.playing && !document.hidden && !Music.stale && Music.ctx?.state === "running") { dbg("focus"); Music.fade(.8); } });
+addEventListener("blur", () => { if (Music.playing) { Music.fade(0); } });
+addEventListener("focus", () => { if (Music.playing && !document.hidden && !Music.stale && Music.ctx?.state === "running") { Music.fade(.8); } });
 addEventListener("pagehide", () => { if (Music.playing) Music.stale = true; Music.fade(0); Music.ctx?.suspend().catch(() => {}); });
 // الآيفون بيسمح للصوت يبدأ بس لما الواحد يشيل صباعه بعد الدوسة (مش أول ما يلمس)
 const onTap = fn => { addEventListener("touchend", fn, true); addEventListener("click", fn, true); return () => { removeEventListener("touchend", fn, true); removeEventListener("click", fn, true); }; };
-onTap(e => { dbg("tap " + e.type); if (!e.target.closest?.("#musBtn")) Music.revive(); });
-if (DBG) { const box = document.createElement("pre"); box.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:92vw;white-space:pre-wrap;pointer-events:none;direction:ltr;text-align:left"; document.body.appendChild(box);
-  setInterval(() => { box.textContent = [BUILD + " | ctx " + (Music.ctx ? Music.ctx.state : "none") + " | playing " + Music.playing + " | mute " + ls.get("ss-mute", false) + " | src " + !!Music.src, ...dlog].join("\n"); }, 400); }
+onTap(e => { if (!e.target.closest?.("#musBtn")) Music.revive(); });
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5A2.5 2.5 0 1 1 7 15V5l11-2v11.5A2.5 2.5 0 1 1 16 12V6.4L9 7.7z"/></svg>';

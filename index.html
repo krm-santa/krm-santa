@@ -504,36 +504,46 @@ const SONGS = {
 };
 const songSrc = (key) => ["music/" + key + ".mp3"];
 const songPage = s => WP + encodeURIComponent(s.p);
+// الموسيقى بتتشغل بـ Web Audio: الآيفون بيوقفه لوحده لما حد يخرج من الصفحة، وبيسمح بالتحكم في الصوت
 const Music = {
-  els: {}, el: null, key: null, playing: false, resume: false,
+  ctx: null, gain: null, files: {}, buf: null, bufKey: null, src: null, key: null, playing: false, tok: 0,
   get on() { return this.playing; },
-  // نحمّل الأغنية بدري علشان تشتغل على طول أول ما حد يدوس
-  warm(key) {
-    const sk = THEMES[key]?.song; if (!SONGS[sk] || this.els[sk]) return this.els[sk];
-    const a = this.els[sk] = new Audio(songSrc(sk)[0]);
-    a.loop = true; a.preload = "auto"; a.volume = .8;
-    a.onerror = () => { if (a === this.el) { this.stop(); toast(t("musFail"), true); } delete this.els[sk]; };
-    return a;
+  ensure() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      this.ctx = new C(); this.gain = this.ctx.createGain(); this.gain.gain.value = .8; this.gain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+    return true;
   },
-  play(key) {
-    const a = this.warm(key); if (!a) return;
+  // نحمّل الملف بدري علشان يشتغل على طول أول ما حد يدوس
+  warm(key) {
+    const sk = THEMES[key]?.song; if (!SONGS[sk]) return null;
+    return this.files[sk] ||= fetch(songSrc(sk)[0]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete this.files[sk]; throw e; });
+  },
+  async play(key) {
+    const sk = THEMES[key]?.song; if (!SONGS[sk] || !this.ensure()) return;
     this.stop(true);
-    this.el = a; this.key = key; this.playing = true;
-    try { a.currentTime = 0; } catch {}
-    a.play().catch(e => { if (a === this.el && e && e.name === "NotAllowedError") this.stop(); });
-    musUi();
+    const tok = this.tok; this.key = key; this.playing = true; musUi();
+    try {
+      if (this.bufKey !== sk) { const ab = await this.warm(key); const buf = await this.ctx.decodeAudioData(ab.slice(0)); this.buf = buf; this.bufKey = sk; }
+      if (tok !== this.tok) return;
+      const s = this.ctx.createBufferSource(); s.buffer = this.buf; s.loop = true; s.connect(this.gain); s.start(); this.src = s;
+    } catch (e) { if (tok === this.tok) { this.stop(); toast(t("musFail"), true); } }
   },
   stop(quiet) {
-    if (this.el) { this.el.pause(); this.el = null; }
-    this.playing = false; this.resume = false; this.key = null; if (!quiet) musUi();
+    this.tok++;
+    if (this.src) { try { this.src.stop(); } catch {} this.src.disconnect(); this.src = null; }
+    this.playing = false; this.key = null; if (!quiet) musUi();
   }
 };
 // لما الموبايل يقفل أو حد يخرج من الصفحة، الموسيقى تقف، وترجع لما يرجع
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { if (Music.playing && Music.el) { Music.el.pause(); Music.resume = true; } }
-  else if (Music.resume && Music.playing && Music.el) { Music.resume = false; Music.el.play().catch(() => {}); }
+  if (!Music.ctx) return;
+  if (document.hidden) Music.ctx.suspend().catch(() => {});
+  else if (Music.playing) Music.ctx.resume().catch(() => {});
 });
-addEventListener("pagehide", () => Music.stop(true));
+addEventListener("pagehide", () => { Music.stop(true); Music.ctx?.suspend().catch(() => {}); });
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5A2.5 2.5 0 1 1 7 15V5l11-2v11.5A2.5 2.5 0 1 1 16 12V6.4L9 7.7z"/></svg>';
@@ -995,7 +1005,7 @@ async function drawPage(gid, k, soloI) {
     if (!langSet) { langSet = true; if (!ls.get("ss-lang", null) && g.lang) setLang(g.lang); applyTheme(g.theme); }
     if (g.music && !musicHooked) {
       musicHooked = true; musAllowed = true; musUi();
-      if (!ls.get("ss-mute", false)) Music.warm(THEME);
+      if (!ls.get("ss-mute", false)) Music.warm(THEME)?.catch(() => {});
       const startMusic = () => { removeEventListener("pointerdown", startMusic); if (!ls.get("ss-mute", false) && !Music.on && route.current === gid) Music.play(THEME); };
       addEventListener("pointerdown", startMusic);
     }

@@ -491,35 +491,35 @@ function drawDeco(th) {
   $("#fx").innerHTML = th.fx ? Array.from({ length: 34 }, () => { const r = Math.random; return `<b style="left:${F(r() * 100)}%;--s:${F(3 + r() * 5)}px;--t:${F(9 + r() * 10)}s;--d:-${F(r() * 18)}s;--x:${Math.round(r() * 60 - 30)}px;opacity:${(.35 + r() * .5).toFixed(2)}"></b>`; }).join("") : "";
 }
 
-/* ================= الموسيقى (تسجيلات حقيقية مجانية من Wikimedia Commons) ================= */
-const WM = "https://upload.wikimedia.org/wikipedia/commons/", WP = "https://commons.wikimedia.org/wiki/File:";
+/* ================= الموسيقى (تسجيلات حقيقية مجانية، أصلها من Wikimedia Commons، ومتخزنة جوه الموقع) ================= */
+const WP = "https://commons.wikimedia.org/wiki/File:";
 const SONGS = {
-  jingle: { t: "Jingle Bells", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "4/4d/Jingle_Bells_%28ISRC_USUAN1100187%29.mp3" },
-  joy: { t: "Joy to the World", by: "U.S. Air Force Band of Mid-America", lic: "Public domain", f: "f/f1/Joy_to_the_World_%282020%29_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3" },
-  silent: { t: "Silent Night", by: "Singing Sergeants, U.S. Air Force Band", lic: "Public domain", f: "b/b8/Silent_Night_%281990%29_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" },
-  wewish: { t: "We Wish You a Merry Christmas", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "a/a6/We_Wish_you_a_Merry_Christmas_%28ISRC_USUAN1100369%29.mp3" },
-  deck: { t: "Deck the Halls", by: "U.S. Air Force Band", lic: "Public domain", f: "5/53/Deck_the_Halls_%28USAFB_Concert_Band%29.ogg", tr: 1 },
-  hijaz: { t: "Desert City", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "3/30/Desert_City_%28ISRC_USUAN1100564%29.mp3" },
-  party: { t: "Monkeys Spinning Monkeys", by: "Kevin MacLeod", lic: "CC BY 4.0", f: "4/47/Kevin_MacLeod_~_Monkeys_Spinning_Monkeys.ogg", tr: 1 }
+  jingle: { t: "Jingle Bells", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "Jingle_Bells_(ISRC_USUAN1100187).mp3" },
+  joy: { t: "Joy to the World", by: "U.S. Air Force Band of Mid-America", lic: "Public domain", p: "Joy_to_the_World_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3" },
+  silent: { t: "Silent Night", by: "Singing Sergeants, U.S. Air Force Band", lic: "Public domain", p: "Silent_Night_(1990)_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" },
+  wewish: { t: "We Wish You a Merry Christmas", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3" },
+  deck: { t: "Deck the Halls", by: "U.S. Air Force Band", lic: "Public domain", p: "Deck_the_Halls_(USAFB_Concert_Band).ogg" },
+  hijaz: { t: "Desert City", by: "Kevin MacLeod", lic: "CC BY 3.0", p: "Desert_City_(ISRC_USUAN1100564).mp3" },
+  party: { t: "Monkeys Spinning Monkeys", by: "Kevin MacLeod", lic: "CC BY 4.0", p: "Kevin_MacLeod_~_Monkeys_Spinning_Monkeys.ogg" }
 };
-const songSrc = s => { const n = s.f.split("/").pop(); return s.tr ? [WM + "transcoded/" + s.f + "/" + n + ".mp3", WM + s.f] : [WM + s.f]; };
-const songPage = s => WP + s.f.split("/").pop();
+const songSrc = (key) => ["music/" + key + ".mp3"];
+const songPage = s => WP + encodeURIComponent(s.p);
 const Music = {
   el: null, key: null, playing: false, fade: null,
   get on() { return this.playing; },
   play(key) {
-    const s = SONGS[THEMES[key].song]; if (!s) return;
+    const sk = THEMES[key].song, s = SONGS[sk]; if (!s) return;
     this.stop(true);
     const a = this.el = new Audio();
     a.loop = true; a.preload = "auto"; a.volume = 0;
-    const srcs = songSrc(s); let si = 0;
+    const srcs = songSrc(sk); let si = 0;
     a.src = srcs[0];
     a.onerror = () => { if (a !== this.el) return; if (++si < srcs.length) { a.src = srcs[si]; a.play().catch(() => {}); } else { this.stop(); toast(t("musFail"), true); } };
     this.key = key; this.playing = true;
     a.play().then(() => {
       if (a !== this.el) return;
       clearInterval(this.fade);
-      this.fade = setInterval(() => { a.volume = Math.min(.55, a.volume + .05); if (a.volume >= .55) clearInterval(this.fade); }, 80);
+      this.fade = setInterval(() => { a.volume = Math.min(.8, a.volume + .05); if (a.volume >= .8) clearInterval(this.fade); }, 80);
     }).catch(e => { if (a === this.el && e && e.name === "NotAllowedError") this.stop(); });
     musUi();
   },
@@ -552,7 +552,7 @@ function setLang(l, save) {
   document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   $("#homeLink").innerHTML = t("brand");
   $("#lngBtn").textContent = t("lang"); $("#lngBtn").setAttribute("aria-label", t("langName"));
-  $("#foot").innerHTML = `<div>${t("dev")}</div><details class="cred"><summary>♪ ${t("credits")}</summary><ul dir="ltr">${Object.values(SONGS).map(x => `<li><a href="${songPage(x)}" target="_blank" rel="noopener">${x.t}</a> — ${x.by} · ${x.lic}</li>`).join("")}</ul><div dir="ltr">via Wikimedia Commons</div></details>`;
+  $("#foot").innerHTML = `<div>${t("dev")}</div><details class="cred"><summary>♪ ${t("credits")}</summary><ul dir="ltr">${Object.values(SONGS).map(x => `<li><a href="${songPage(x)}" target="_blank" rel="noopener">${x.t}</a> — ${x.by} · ${x.lic}</li>`).join("")}</ul><div dir="ltr">Source: Wikimedia Commons</div></details>`;
   $("#demoTag").textContent = t("demo"); $("#demoTag").hidden = !DEMO;
   musUi();
 }

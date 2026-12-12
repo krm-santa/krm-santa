@@ -100,6 +100,10 @@ const base = { title: "اختبار", names: NAMES, theme: "pine", budget: "٥٠
   await p.click("#games [data-sp]"); await p.waitForTimeout(400);
   ok(/سحب ✓/.test(await p.textContent('.snd li[data-i="2"]')), "المنظم شايف إن الشخص سحب");
 
+  console.log("5) ملفات الموسيقى");
+  const songs = [...src.matchAll(/song: "(\w+)"/g)].map(m => m[1]);
+  ok(songs.length >= 7 && songs.every(k => fs.existsSync(path.join(__dirname, "..", "music", k + ".mp3"))), "كل ديزاين ليه ملف موسيقى في فولدر music");
+
   const real = errs.filter(e => !/denied/.test(e));
   ok(real.length === 0, "مفيش أخطاء في الصفحة" + (real.length ? ": " + real.join(" | ") : ""));
   await b.close();

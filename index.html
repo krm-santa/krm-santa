@@ -171,7 +171,6 @@ details.set[open]{padding-bottom:14px}
 .warnS{font-size:14px;font-weight:700}
 .field.one{display:flex;justify-content:center;padding-top:30px}.field.one .it{--r:0deg!important;--x:0px!important;--y:0px!important;--s:1.35!important}
 .soloGo{display:flex;justify-content:center;margin-top:34px}
-.exp{font-size:11px;opacity:.55}
 .snd{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
 .snd li{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;border-top:1px solid var(--cardLine);padding-top:10px}
 .snd b{font-size:17px;overflow-wrap:anywhere}
@@ -283,7 +282,7 @@ ar: {
   linkMode: 'اللينك', linkGroup: 'لينك واحد للجروب', linkSolo: 'لينك لكل شخص', linkSoloHint: 'كل واحد يوصله لينك خاص بيه يفتح اسمه بس. الأرقام والإيميلات بتفضل على موبايلك بس.',
   sendTitle: 'ابعت لكل واحد لينكه', sendSub: 'اكتب رقم الواتساب أو الإيميل ودوس ابعت. لو سبته فاضي، هتختار الشخص من الواتساب.', contactPh: 'واتساب أو إيميل', send: 'ابعت', sentMark: 'اتبعت', drewMark: 'سحب ✓', links: 'اللينكات',
   soloWa: '🎁 {t}\nأهلاً {n}! ده لينك السحب الخاص بيك، متبعتهوش لحد:\n{u}', soloHi: 'أهلاً {n}', soloOpen: 'افتح هديتك', soloGone: 'اللينك ده اتفتح قبل كده. لو مش انت اللي فتحته، كلّم المنظّم.',
-  notYou: 'لو مش انت، ارجع، عشان اسم صاحبه هيتقفل.', shot: '📸 خد سكرين شوت دلوقتي، مش هتقدر تشوفها تاني.', expires: 'تتمسح {d}',
+  notYou: 'لو مش انت، ارجع، عشان اسم صاحبه هيتقفل.', shot: '📸 خد سكرين شوت دلوقتي، مش هتقدر تشوفها تاني.',
   dev: 'المطوّر K R M', credits: 'الموسيقى', musFail: 'الموسيقى مش راضية تشتغل دلوقتي', demo: 'نسخة تجريبية', remove: 'شيل', lang: 'EN', music: 'موسيقى', langName: 'English'
 },
 en: {
@@ -309,7 +308,7 @@ en: {
   linkMode: 'Links', linkGroup: 'One group link', linkSolo: 'A link per person', linkSoloHint: 'Each person gets a private link that opens only their name. Phone numbers and emails stay on your phone.',
   sendTitle: 'Send each person their link', sendSub: 'Add a WhatsApp number or email and tap Send. Leave it empty to pick the contact in WhatsApp.', contactPh: 'WhatsApp or email', send: 'Send', sentMark: 'Sent', drewMark: 'Drew ✓', links: 'Links',
   soloWa: '🎁 {t}\nHi {n}! This is your private draw link, don’t share it:\n{u}', soloHi: 'Hi {n}', soloOpen: 'Open your gift', soloGone: 'This link was already opened. If it wasn’t you, tell the organizer.',
-  notYou: 'If this isn’t you, go back: their name would be locked.', shot: '📸 Take a screenshot now. You won’t be able to see it again.', expires: 'Deleted {d}',
+  notYou: 'If this isn’t you, go back: their name would be locked.', shot: '📸 Take a screenshot now. You won’t be able to see it again.',
   dev: 'Made by K R M', credits: 'Music', musFail: 'Music could not load right now', demo: 'Demo', remove: 'Remove', lang: 'ع', music: 'Music', langName: 'العربية'
 }};
 let LANG = ls.get("ss-lang", null) || "ar";
@@ -672,8 +671,6 @@ const getDb = () => dbp ||= (DEMO ? Promise.resolve(mock) : fire(CFG.firebase));
 const base = () => location.href.split("#")[0];
 const linkFor = g => base() + "#" + g.gid + "." + g.k;
 const soloLink = (g, i) => base() + "#" + g.gid + "." + g.links[i] + "." + i;
-const expDate = date => { const d = date ? new Date(date + "T12:00:00") : new Date(); d.setDate(d.getDate() + (date ? 30 : 90)); return d; };
-const shortDate = ms => new Date(ms).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long", year: "numeric" });
 // رقم مصري زي 010... يتحول لـ 2010... علشان wa.me
 const waNum = v => { let n = v.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""); if (n.startsWith("00")) n = n.slice(2); else if (/^0\d{10}$/.test(n)) n = "2" + n; return n.length >= 8 ? n : ""; };
 const sendHref = (contact, title, text) => { const c = (contact || "").trim(); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return "mailto:" + encodeURIComponent(c) + "?subject=" + encodeURIComponent("🎁 " + title) + "&body=" + encodeURIComponent(text); const n = waNum(c); return "https://wa.me/" + n + "?text=" + encodeURIComponent(text); };
@@ -808,17 +805,17 @@ function home() {
     const go = $("#go"); go.disabled = true; go.innerHTML = `<span class="spin"></span> ${t("creating")}`;
     try {
       const db = await getDb();
-      const gid = newId(), solo = !!d.solo, expireAt = expDate(d.date);
+      const gid = newId(), solo = !!d.solo;
       const raw = rnd(16), gkey = await aesKey(raw), secs = d.names.map(() => b64e(rnd(16)));
       const slots = await Promise.all(d.names.map(async (name, i) => {
         const sk = solo ? await soloKeys(gid, secs[i]) : null;
         const sealed = await seal(sk ? sk.key : gkey, gid, i, JSON.stringify(to[i].map(r => d.names[r])));
-        return { i, name, claimed: false, ...sealed, ...(sk ? { th: sk.th } : {}), expireAt };
+        return { i, name, claimed: false, ...sealed, ...(sk ? { th: sk.th } : {}) };
       }));
       const title = d.title.trim();
-      await db.create(gid, { title, budget: d.budget.trim(), date: d.date, count: d.names.length, theme: d.theme, lang: LANG, music: !!d.music, mode: d.mode, expireAt, extra: { multi: !solo && !!d.multi, ...(solo ? { solo: true } : {}) } }, slots);
+      await db.create(gid, { title, budget: d.budget.trim(), date: d.date, count: d.names.length, theme: d.theme, lang: LANG, music: !!d.music, mode: d.mode, extra: { multi: !solo && !!d.multi, ...(solo ? { solo: true } : {}) } }, slots);
       const g = solo ? { gid, solo: true, links: secs, names: d.names.slice() } : { gid, k: b64e(raw) };
-      const rec = { ...g, title, n: d.names.length, at: Date.now(), theme: d.theme, exp: +expireAt };
+      const rec = { ...g, title, n: d.names.length, at: Date.now(), theme: d.theme };
       const games = ls.get("ss-games", []);
       games.unshift(rec);
       ls.set("ss-games", games.slice(0, 20));
@@ -878,7 +875,7 @@ function gamesList() {
   const games = ls.get("ss-games", []);
   if (!games.length) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<h3>${t("mine")}</h3><ul>${games.map((g, i) => `<li><strong><i style="background:${(THEMES[g.theme] || THEMES.pine).v.bg}"></i>${esc(g.title)}</strong><span class="empty">${t("people_n", { n: num(g.n) })} · ${esc(new Date(g.at).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" }))}${g.exp ? ` <span class="exp">· ${esc(t("expires", { d: shortDate(g.exp) }))}</span>` : ""}</span>
+  el.innerHTML = `<h3>${t("mine")}</h3><ul>${games.map((g, i) => `<li><strong><i style="background:${(THEMES[g.theme] || THEMES.pine).v.bg}"></i>${esc(g.title)}</strong><span class="empty">${t("people_n", { n: num(g.n) })} · ${esc(new Date(g.at).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" }))}</span>
     <div class="mini">${g.solo ? `<button class="btn" data-sp="${i}" type="button">${t("links")}</button>` : `<a class="btn" href="#${esc(g.gid + "." + g.k)}">${t("follow")}</a><a class="btn wa" href="${esc(waLink(g.title, linkFor(g)))}" target="_blank" rel="noopener">${t("wa")}</a><button class="btn ghost" data-cp="${i}" type="button">${t("copy")}</button>`}</div></li>`).join("")}</ul>`;
   el.onclick = e => { const b = e.target.closest("[data-cp]"); if (b) copy(linkFor(games[+b.dataset.cp])); const sp = e.target.closest("[data-sp]"); if (sp) sendPage(games[+sp.dataset.sp]); };
 }

@@ -49,8 +49,6 @@ const base = { title: "اختبار", names: NAMES, theme: "pine", budget: "٥٠
   ok(new Set(Object.values(res)).size === NAMES.length, "كل واحد طلع لشخص مختلف");
   ok(res["ماما"] !== "بابا" && res["بابا"] !== "ماما", "ماما وبابا ميطلعوش لبعض");
   ok(res["مينا"] === "مريم", "مينا طلعله مريم (محدد مسبقاً)");
-  const exp = await p.evaluate(() => JSON.parse(localStorage.getItem("ss-games"))[0].exp);
-  ok(exp && Math.abs(exp - (Date.now() + 90 * 864e5)) < 2 * 864e5, "تاريخ المسح بعد ٣ شهور");
 
   console.log("2) رسالة التأكيد وتنبيه السكرين شوت");
   await create(p, { ...base });
@@ -62,8 +60,6 @@ const base = { title: "اختبار", names: NAMES, theme: "pine", budget: "٥٠
   const r2 = await drawAs(p, link2, "جورج");
   ok(r2.shot, "تنبيه السكرين شوت ظاهر في وضع مرة واحدة");
   ok((await p.locator(".it:not(:disabled)").count()) === 0, "بعد السحب الموبايل اتقفل");
-  await p.goto(U); await p.waitForTimeout(300);
-  ok(/تتمسح/.test(await p.textContent("#games")), "تاريخ المسح ظاهر في قرعاتك");
 
   console.log("3) أكتر من مرة بالكود");
   await create(p, { ...base, mode: "again", date: "2026-12-25" });
@@ -76,8 +72,6 @@ const base = { title: "اختبار", names: NAMES, theme: "pine", budget: "٥٠
   ok(/غلط/.test(await p.textContent("#serr")), "الكود الغلط اترفض");
   await p.fill("#pin", "1234"); await p.click("#yes"); await p.waitForTimeout(300);
   ok((await p.textContent(".tagc strong")) === a.got[0], "الكود الصح فتح نفس النتيجة");
-  const exp3 = await p.evaluate(() => JSON.parse(localStorage.getItem("ss-games"))[0].exp);
-  ok(new Date(exp3).toISOString().slice(0, 10) === "2027-01-24", "تاريخ المسح بعد الحفلة بشهر");
 
   console.log("4) لينك لكل شخص");
   await create(p, { ...base, solo: true, names: NAMES.slice(0, 5) });

@@ -3,18 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>سيكرت سانتا</title>
-<meta name="description" content="قرعة سيكرت سانتا للعيلة والأصحاب: المنظم يكتب الأسامي ويبعت لينك، وكل واحد يسحب اسمه بنفسه مرة واحدة، ومحدش يعرف مين طلع لمين.">
+<title>Secret Santa</title>
+<meta name="description" content="Secret Santa gift draw — سيكرت سانتا">
 <meta name="theme-color" content="#0c3527">
 <script>
-/* ====================== الإعدادات ======================
-   family   : اسم العيلة اللي يظهر فوق (سيبه "" للنسخة العامة)
-   firebase : الصق هنا firebaseConfig من مشروع Firebase بتاعك
-              (شوف ملف SETUP.md). لو سبته null الموقع يشتغل
-              "نسخة تجريبية" على نفس الجهاز بس.
-   ======================================================= */
+/* ======== الإعدادات ========
+   firebase: إعدادات مشروع Firebase. لو null الموقع يشتغل نسخة تجريبية على نفس الجهاز بس. */
 window.SS_CONFIG = {
-  family: "",
   firebase: {
     apiKey: "AIzaSyCECMTuSe3l8yMnT9gH18Fp9E5UseJW-8o",
     authDomain: "secret-santa-b8258.firebaseapp.com",
@@ -29,227 +24,531 @@ window.SS_CONFIG = {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--pine:#0c3527;--pine2:#11483a;--pine3:#1b5a49;--red:#d7263d;--red2:#9c1227;--gold:#f5c04a;--gold2:#c98f17;--snow:#fff8ec;--paper:#fff8ec;--ink:#1f1b16;--mute:#6a6258;--line:#e8dccb}
+:root{--bg:#0c3527;--bg2:#134a3a;--line:#1d5e4b;--ink:#fff8ec;--soft:#cfe0d7;--acc:#f5c04a;--acc2:#ffd978;--accInk:#2a1f05;--card:#fffaf0;--cardInk:#1f1b16;--cardMute:#6a6258;--cardLine:#eadfcd;--strong:#1f7a58;--dot1:rgba(255,255,255,.13);--dot2:rgba(245,192,74,.12);--err:#e0393e;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background-color:var(--pine);background-image:radial-gradient(rgba(255,255,255,.13) 1.4px,transparent 2px),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px);background-size:52px 52px,26px 26px;background-position:0 0,13px 19px;color:var(--snow);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+body{background:var(--sky2);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);transition:background-color .4s,color .4s}
 h1,h2,h3,.lz{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line-height:1.1;margin:0}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.wrap{max-width:1140px;margin-inline:auto;padding-inline:max(16px,4vw)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1100px;margin-inline:auto;padding-inline:max(16px,4vw)}
+svg{display:block}
 
-/* garland */
-.garland{position:relative;height:64px;pointer-events:none}
-.garland svg{position:absolute;inset:0;width:100%;height:100%}
-.garland i{position:absolute;width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-inline-start:-6px;background:var(--c);box-shadow:0 0 14px 2px var(--c);animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d)}
-.garland i::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;background:#2d3b33;border-radius:2px}
+/* decorations */
+#deco{position:relative;height:66px;pointer-events:none;overflow:hidden}
+#deco>svg{position:absolute;inset:0;width:100%;height:100%}
+.bulb{position:absolute;width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-inline-start:-6px;background:var(--c);box-shadow:0 0 14px 2px var(--c);animation:tw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.bulb::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;background:#2d3b33;border-radius:2px}
 @keyframes tw{50%{opacity:.45;box-shadow:0 0 4px 0 var(--c)}}
-.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:4px 0}
-.brand a{color:var(--snow);text-decoration:none;font-family:Lalezar,sans-serif;font-size:22px}
-.brand a span{color:var(--gold)}
-.demo{background:var(--gold);color:var(--ink);font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.flag{position:absolute;width:26px;height:30px;margin-inline-start:-13px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);transform:rotate(var(--r))}
+.lant{position:absolute;top:0;width:34px;margin-inline-start:-17px;transform-origin:50% 0;animation:sw 3.2s ease-in-out infinite alternate;animation-delay:var(--d)}
+.lant i{display:block;width:1.5px;height:var(--h);background:var(--soft);margin:0 auto;opacity:.6}
+@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 78%);transition:background .4s}
+#scene::before{content:"";position:absolute;inset:0 0 40% 0;background-image:radial-gradient(var(--dot1) 1.2px,transparent 1.8px),radial-gradient(var(--dot2) 1.5px,transparent 2.2px);background-size:97px 89px,143px 131px;background-position:0 0,41px 57px;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+#scene svg{position:absolute;left:0;bottom:0;width:100%;height:clamp(240px,42vh,440px)}
+.moon{position:absolute;top:clamp(96px,14%,140px);inset-inline-end:7%;width:clamp(44px,9vw,96px);aspect-ratio:1;border-radius:50%}
+.moon.full{background:radial-gradient(circle at 38% 38%,#fffdf2,#e9ecf5 70%);box-shadow:0 0 50px 12px rgba(255,255,240,.25)}
+.moon.crescent{box-shadow:inset -16px 8px 0 0 #f2c14e;filter:drop-shadow(0 0 18px rgba(242,193,78,.45))}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#fx b{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--fl,#fff);opacity:.75;animation:fall var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes fall{to{transform:translate3d(var(--x),105vh,0)}}
+main,header,footer{position:relative;z-index:1}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:2px 0}
+.bar a{color:var(--ink);text-decoration:none;font-family:Lalezar,sans-serif;font-size:22px}
+.bar a span{color:var(--acc)}
+.ctl{display:flex;gap:8px;align-items:center}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px;padding:0}
+.ic svg{width:22px;height:22px}
+.ic.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.demo{background:var(--acc);color:var(--accInk);font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
 
 /* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(12px,3vw,36px) 28px}
-.hero h1{font-size:clamp(44px,7vw,76px);color:var(--snow)}
-.hero .fam{display:block;color:var(--gold);font-size:.62em;margin-top:8px}
-.hero p{font-size:17px;max-width:34em;color:#e6efe9;margin:16px 0 18px}
-.pts{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
-.pts li{background:var(--pine2);border:1px solid var(--pine3);border-radius:99px;padding:6px 14px;font-size:15px}
-.pts b{color:var(--gold)}
-.art{display:grid;place-items:center}
-.art svg{width:min(100%,400px);height:auto;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
-.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:48px}
-.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
-.card h2{font-size:30px;color:var(--red2)}
-.card .sub{color:var(--mute);margin:4px 0 18px;font-size:15px}
-label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-input{width:100%;min-height:48px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;color:var(--ink)}
-input:focus{border-color:var(--red);outline:none}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding-block:clamp(10px,2.5vw,28px) 22px}
+.hero h1{font-size:clamp(42px,7vw,72px)}
+.hero p{font-size:17px;color:var(--soft);margin:10px 0 0;max-width:30em}
+.hero .art svg{width:clamp(130px,22vw,230px);height:auto;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-1.5deg)}}
+.how{margin-top:12px;color:var(--soft);font-size:15px}
+.how summary{cursor:pointer;font-weight:700;color:var(--acc);display:inline-block;min-height:32px}
+.how ol{margin:6px 0 0;padding-inline-start:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start;padding-bottom:40px}
+.card{background:var(--card);color:var(--cardInk);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.card h2{font-size:28px;color:var(--strong)}
+label,.lbl{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+input,select{width:100%;min-height:48px;border:2px solid var(--cardLine);background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;color:#1f1b16}
+input:focus,select:focus{border-color:var(--strong);outline:none}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
 .add{display:flex;gap:8px}
 .add input{flex:1}
-.btn{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font-weight:700;font-size:16px;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn:hover{background:var(--red2)}
-.btn.alt{background:var(--pine);color:var(--snow)}
-.btn.alt:hover{background:var(--pine2)}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.btn.wa{background:#1f9d55}
-.btn:disabled{background:#cfc6b8;color:#fff;cursor:not-allowed}
+.btn{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:700;font-size:16px;background:var(--strong);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.main{background:var(--acc);color:var(--accInk)}
+.btn.ghost{background:transparent;color:var(--cardInk);border:2px solid var(--cardLine)}
+.btn.wa{background:#1f9d55;color:#fff}
+.btn:disabled{background:var(--cardLine);color:var(--cardMute);cursor:not-allowed;filter:none}
 .big{width:100%;min-height:56px;font-size:18px;margin-top:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:40px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:#fdeaea;color:var(--red2);border-radius:99px;padding:4px 6px 4px 14px;font-weight:700}
-.chip:nth-child(3n+2){background:#fdf1d3;color:#7a5408}
-.chip:nth-child(3n){background:#e2f1ea;color:#145039}
+.chip{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--strong) 14%,#fff);color:var(--cardInk);border-radius:99px;padding:3px 6px 3px 12px;font-weight:700}
+[dir=ltr] .chip{padding:3px 12px 3px 6px}
 .chip button{border:0;background:transparent;color:inherit;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1}
 .chip button:hover{background:rgba(0,0,0,.08)}
-.count{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:8px}
-.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
-.meter b{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .3s}
-.empty{color:var(--mute);font-size:15px;padding:6px 0}
-.err{color:var(--red2);font-size:14px;font-weight:700;min-height:1.4em;margin-top:6px}
-.link{display:flex;gap:8px;margin-top:12px}
-.link input{direction:ltr;text-align:left;font-size:14px}
+.count{font-size:14px;color:var(--cardMute);margin-top:6px}
+.empty{color:var(--cardMute);font-size:15px}
+.err{color:var(--err);font-size:14px;font-weight:700;min-height:1.4em;margin-top:8px}
+.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.grp{font-size:13px;font-weight:700;color:var(--cardMute);margin:10px 0 6px}
+.thc{position:relative}
+.thp{width:100%;border:3px solid transparent;border-radius:16px;background:var(--tb);color:var(--ti);padding:10px 8px 8px;display:grid;gap:6px;justify-items:center;font-weight:700;font-size:14px;min-height:96px}
+.thp .mini{display:flex;gap:2px}
+.thp .mini svg{width:30px;height:30px}
+.thc.on .thp{border-color:var(--cardInk);box-shadow:0 0 0 2px var(--card) inset}
+.thl{position:absolute;top:6px;inset-inline-end:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#1f1b16;display:grid;place-items:center;padding:0}
+.thl svg{width:16px;height:16px}
+.thl.on{background:var(--acc);color:var(--accInk)}
+details.set{margin-top:18px;border:2px solid var(--cardLine);border-radius:16px;padding:0 14px}
+details.set summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;gap:8px;list-style:none}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary svg{width:20px;height:20px}
+details.set summary::after{content:"+";margin-inline-start:auto;font-size:22px;color:var(--cardMute)}
+details.set[open] summary::after{content:"−"}
+details.set[open]{padding-bottom:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:color-mix(in srgb,var(--cardLine) 60%,#fff);padding:4px;border-radius:14px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--cardInk);font-weight:700;font-size:15px}
+.seg button.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-weight:700;font-size:15px}
+.sw input{appearance:none;width:52px;height:30px;min-height:0;border-radius:99px;background:var(--cardLine);border:0;padding:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .2s}
+.sw input:checked{background:var(--strong)}
+.sw input:checked::after{inset-inline-start:25px}
+.hint{font-size:14px;color:var(--cardMute);margin:2px 0 8px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.pick select{padding:8px;font-size:15px;min-height:44px}
+.pick .btn{min-height:44px;padding:8px 14px}
+.prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prs:empty{display:none}
+.pr{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 4px 3px 12px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--strong) 12%,#fff)}
+[dir=ltr] .pr{padding:3px 12px 3px 4px}
+.pr i{font-style:normal;color:var(--strong);font-weight:700}
+.pr button{border:0;background:transparent;width:30px;height:30px;border-radius:50%;font-size:18px;color:var(--cardMute)}
+.sub{margin-top:14px;padding-top:12px;border-top:1px dashed var(--cardLine)}
+.sub .lbl{margin-top:0}
+.lnk{display:flex;gap:8px;margin-top:12px}
+.lnk input{direction:ltr;text-align:left;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.acts .btn{flex:1 1 160px}
-.note{background:#fdf1d3;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:16px;color:#5b3f06}
-.games h3{font-size:24px;color:var(--pine)}
-.games ul{list-style:none;padding:0;margin:10px 0 0}
-.games li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
-.games li strong{font-size:17px}
+.acts .btn{flex:1 1 140px}
+.games h3{font-size:24px;color:var(--strong)}
+.games ul{list-style:none;padding:0;margin:8px 0 0}
+.games li{border-top:1px solid var(--cardLine);padding:12px 0;display:grid;gap:6px}
+.games li strong{font-size:17px;display:flex;align-items:center;gap:8px}
+.games li strong i{width:14px;height:14px;border-radius:50%;flex:none}
 .games .mini{display:flex;gap:6px;flex-wrap:wrap}
 .games .mini .btn{min-height:40px;padding:6px 12px;font-size:14px}
 
 /* draw */
-.top{text-align:center;padding-block:8px 18px}
-.top h1{font-size:clamp(36px,6.5vw,60px)}
-.top .fam{color:var(--gold);font-size:clamp(24px,4vw,34px);display:block;margin-bottom:4px}
-.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.tags span{background:var(--pine2);border:1px solid var(--pine3);border-radius:99px;padding:6px 14px;font-size:15px}
-.tags b{color:var(--gold)}
-.prog{max-width:420px;margin:18px auto 0;font-size:15px}
-.prog .meter{background:var(--pine2)}
-.prog .meter b{background:var(--gold)}
-.ask{font-size:clamp(26px,4vw,34px);text-align:center;margin:26px 0 4px;color:var(--snow)}
-.hint{text-align:center;color:#cfe0d7;margin:0 0 10px}
-.tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px 10px;padding-block:6px 40px;max-width:900px;margin-inline:auto}
-.bb{--c:var(--red);--l:#ff6a7c;--d:var(--red2);--t:#fff;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;color:var(--t);transform-origin:50% 0;transition:transform .2s}
-.bb:nth-child(4n+2){--c:var(--gold);--l:#ffe39a;--d:var(--gold2);--t:var(--ink)}
-.bb:nth-child(4n+3){--c:#f3ece0;--l:#fff;--d:#c9bba5;--t:var(--ink)}
-.bb:nth-child(4n){--c:#2f8f6a;--l:#5fc79d;--d:#17573f;--t:#fff}
-.bb .str{width:2px;height:var(--h,26px);background:linear-gradient(#e9d9b8,#b9a57d)}
-.bb:nth-child(3n+2) .str{--h:44px}
-.bb:nth-child(3n) .str{--h:14px}
-.bb .cap{width:26px;height:12px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#8b6b22,#f3d27a,#8b6b22);position:relative;z-index:1}
-.bb .ball{width:104px;height:104px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--l) 0 8%,var(--c) 38%,var(--d) 100%);display:grid;place-items:center;padding:12px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.08),0 10px 18px -8px rgba(0,0,0,.6)}
-.bb .nm{font-family:Lalezar,sans-serif;font-size:21px;line-height:1.1;text-align:center;overflow-wrap:anywhere;max-height:3.4em;overflow:hidden}
-.bb .nm.s{font-size:16px}
-.bb .st{font-size:13px;font-weight:700;margin-top:6px;min-height:20px;color:#cfe0d7}
-.bb:not(:disabled):hover{transform:rotate(-4deg)}
-.bb:not(:disabled):active{transform:rotate(3deg) scale(.97)}
-.bb:disabled{cursor:default}
-.bb:disabled .ball{background:radial-gradient(circle at 34% 28%,#3c6a5a 0 8%,#24503f 45%,#173a2d 100%);color:#9fbdb0;box-shadow:none}
-.bb:disabled .cap{background:#56705f}
-.bb:disabled .st{color:var(--gold)}
-.mine .ball{outline:3px dashed var(--gold);outline-offset:4px}
-.lock{max-width:640px;margin:10px auto 0;background:var(--pine2);border:1px solid var(--pine3);border-radius:16px;padding:14px 16px;text-align:center}
-.lock button{background:none;border:0;color:var(--gold);text-decoration:underline;font-weight:700;min-height:44px}
-.done{max-width:640px;margin:16px auto 0;background:var(--gold);color:var(--ink);border-radius:18px;padding:16px;text-align:center;font-weight:700}
-.msg{max-width:560px;margin:40px auto;text-align:center}
-.msg h2{font-size:34px;margin-bottom:10px}
-.msg .btn{margin-top:16px}
+.top{text-align:center;padding-block:4px 10px}
+.top h1{font-size:clamp(36px,7vw,62px);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.tags span{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:15px}
+.tags b{color:var(--acc)}
+.prog{max-width:360px;margin:14px auto 0;font-size:14px;color:var(--soft)}
+.meter{height:8px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-top:4px}
+.meter b{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+.ask{font-size:clamp(24px,4vw,30px);text-align:center;margin:20px 0 6px}
+.field{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:30px 12px;padding-block:14px 50px;max-width:920px;margin-inline:auto}
+.it{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;color:var(--ink);transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));transition:transform .25s}
+.it svg{width:96px;height:96px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.28))}
+.it .lb{margin-top:-12px;background:var(--card);color:var(--cardInk);font-family:Lalezar,sans-serif;font-size:19px;line-height:1.15;padding:4px 12px 3px;border-radius:12px;max-width:124px;text-align:center;overflow-wrap:anywhere;box-shadow:0 4px 12px -4px rgba(0,0,0,.35),0 0 0 1px var(--cardLine);position:relative}
+.it .st{font-size:13px;font-weight:700;min-height:20px;margin-top:4px;color:var(--acc)}
+.it:not(:disabled):hover{transform:translate(var(--x),calc(var(--y) - 5px)) rotate(calc(var(--r) * -1)) scale(var(--s))}
+.it:disabled{cursor:default}
+.it.dim svg{opacity:.32;filter:grayscale(.7)}
+.it.dim .lb{opacity:.55}
+.it.mine .lb{box-shadow:0 0 0 3px var(--acc)}
+.box{max-width:620px;margin:10px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:center}
+.box button{background:none;border:0;color:var(--acc);text-decoration:underline;font-weight:700;min-height:44px}
+.done{max-width:620px;margin:12px auto 0;background:var(--acc);color:var(--accInk);border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:17px}
+.msg{max-width:540px;margin:40px auto;text-align:center}
+.msg h2{font-size:32px;margin-bottom:8px}
+.msg p{color:var(--soft)}
+.msg .btn{margin-top:14px}
 
-/* modal + reveal */
-.ov{position:fixed;inset:0;z-index:20;background:rgba(5,25,18,.78);display:grid;place-items:center;padding:16px}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);display:grid;place-items:center;padding:16px;overflow:auto}
 .ov[hidden]{display:none}
-.sheet{background:var(--paper);color:var(--ink);border-radius:24px;padding:26px 22px;max-width:420px;width:100%;text-align:center}
-.sheet h2{font-size:34px;color:var(--red2)}
-.sheet p{color:var(--mute);margin:10px 0 0}
+.sheet{background:var(--card);color:var(--cardInk);border-radius:24px;padding:24px 20px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+.sheet h2{font-size:32px;color:var(--strong);overflow-wrap:anywhere}
+.sheet p{color:var(--cardMute);margin:8px 0 0}
+.sheet .pin{max-width:180px;margin:14px auto 0;text-align:center;font-size:26px;letter-spacing:.4em;direction:ltr}
 .sheet .acts{flex-direction:column}
 .sheet .acts .btn{flex:none;width:100%}
-.rv{position:relative;width:min(100%,440px);display:grid;justify-items:center}
-.rv .box{width:min(60vw,260px);transition:transform .7s ease .1s}
-.rv .box svg{width:100%;height:auto;overflow:visible}
+.rv{position:relative;width:min(100%,420px);display:grid;justify-items:center}
+.rv .gb{width:min(56vw,240px);transition:transform .7s ease .1s}
+.rv .gb svg{width:100%;height:auto;overflow:visible}
 .rv .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
 .rv.open .lid{transform:translate(-50px,-90px) rotate(-24deg)}
-.rv.open .box{transform:scale(.62);margin-block:-40px -20px}
-.rv .tagc{position:relative;margin-top:-40px;background:var(--paper);color:var(--ink);border-radius:20px 20px 20px 20px;padding:30px 22px 22px;width:100%;text-align:center;opacity:0;transform:translateY(60px) scale(.9);transition:opacity .5s ease .75s,transform .6s cubic-bezier(.3,1.3,.5,1) .75s;box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
+.rv.open .gb{transform:scale(.62);margin-block:-40px -20px}
+.tagc{position:relative;margin-top:-40px;background:var(--card);color:var(--cardInk);border-radius:20px;padding:30px 20px 20px;width:100%;text-align:center;opacity:0;transform:translateY(60px) scale(.9);transition:opacity .5s ease .75s,transform .6s cubic-bezier(.3,1.3,.5,1) .75s;box-shadow:0 20px 50px -10px rgba(0,0,0,.55)}
 .rv.open .tagc{opacity:1;transform:none}
-.tagc::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pine);box-shadow:inset 0 0 0 3px var(--gold)}
-.tagc small{display:block;font-size:16px;color:var(--mute);margin-top:6px}
-.tagc strong{display:block;font-family:Lalezar,sans-serif;font-weight:400;font-size:clamp(40px,11vw,58px);line-height:1.15;color:var(--red);margin:6px 0;overflow-wrap:anywhere}
-.tagc .tags span{background:#f1e7d6;border:0;color:var(--ink)}
-.tagc .tags b{color:var(--red2)}
-.tagc .note{text-align:right}
-.toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:30;font-weight:700;max-width:calc(100% - 32px)}
+.tagc::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--acc)}
+.tagc small{display:block;font-size:16px;color:var(--cardMute);margin-top:6px}
+.tagc strong{display:block;font-family:Lalezar,sans-serif;font-weight:400;font-size:clamp(40px,11vw,58px);line-height:1.15;color:var(--strong);margin:4px 0;overflow-wrap:anywhere}
+.tagc .tags span{background:color-mix(in srgb,var(--cardLine) 70%,#fff);border:0;color:var(--cardInk)}
+.tagc .tags b{color:var(--strong)}
+.tagc p{font-size:15px;color:var(--cardMute);margin:14px 0 0}
+.toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1f1b16;color:#fff;padding:12px 18px;border-radius:14px;z-index:30;font-weight:700;max-width:calc(100% - 32px);text-align:center}
+.toast.bad{background:var(--err)}
 .toast[hidden]{display:none}
-footer{text-align:center;color:#9fbdb0;font-size:14px;padding:10px 16px 28px}
+footer{text-align:center;color:var(--soft);opacity:.75;font-size:13px;padding:8px 16px 26px;letter-spacing:.02em}
 .spin{display:inline-block;width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 @media(max-width:820px){
-  .hero{grid-template-columns:1fr;text-align:center}
-  .hero .art{order:-1}
-  .art svg{width:min(62vw,260px)}
-  .hero p{margin-inline:auto}
-  .pts{justify-content:center}
   .cols{grid-template-columns:1fr}
 }
-@media(max-width:420px){
-  .tree{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px}
-  .bb .ball{width:92px;height:92px}
-  .bb .nm{font-size:18px}.bb .nm.s{font-size:14px}
+@media(max-width:560px){
+  .hero{grid-template-columns:1fr auto;gap:10px}
+  .hero .art svg{width:110px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:420px){
+  .field{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 4px}
+  .it svg{width:82px;height:82px}
+  .it .lb{font-size:17px;padding:3px 8px 2px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#fx{display:none}}
 </style>
 </head>
 <body>
-<div class="garland" id="garland" aria-hidden="true"></div>
-<div class="wrap brand"><a href="#" id="homeLink">سيكرت <span>سانتا</span></a><span class="demo" id="demoTag" hidden>نسخة تجريبية</span></div>
+<div id="scene" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div>
+<div id="deco" aria-hidden="true"></div>
+<header class="wrap bar"><a href="#" id="homeLink"></a><div class="ctl"><span class="demo" id="demoTag" hidden></span><button class="ic" id="musBtn" type="button" hidden></button><button class="ic" id="lngBtn" type="button"></button></div></header>
 <main id="app"><p class="msg"><span class="spin"></span></p></main>
-<footer>القرعة بتتعمل وتتشفر على الجهاز، ومفيش أي صفحة بتعرض مين جاب لمين.</footer>
+<footer id="foot"></footer>
 <div class="ov" id="ov" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
 {
 const CFG = window.SS_CONFIG || {};
-const FAM = (CFG.family || "").trim();
 const DEMO = !CFG.firebase;
 const MAX = 20, MIN = 3;
 const $ = (s, r = document) => r.querySelector(s);
 const app = $("#app"), ov = $("#ov"), toastEl = $("#toast");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num = n => Number(n).toLocaleString("ar-EG");
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
-let tt;
-function toast(t) { toastEl.textContent = t; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 3200); }
-if (DEMO) $("#demoTag").hidden = false;
-if (FAM) document.title = "سيكرت سانتا — " + FAM;
 
-/* ---------- garland ---------- */
-{
-  const g = $("#garland"), cols = ["#ff4d5e", "#f5c04a", "#fff3d6", "#4fd39b"], sags = 4, n = 22;
-  const y = x => 10 + Math.abs(Math.sin(Math.PI * sags * x)) * 30;
-  let d = "M0 " + y(0);
-  for (let i = 1; i <= 100; i++) d += " L" + i + " " + y(i / 100).toFixed(2);
-  g.innerHTML = `<svg viewBox="0 0 100 64" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2d3b33" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` +
-    Array.from({ length: n }, (_, i) => { const x = (i + .5) / n; return `<i style="left:${(x * 100).toFixed(2)}%;top:${(y(x) + 3).toFixed(1)}px;--c:${cols[i % 4]};--d:${(i % 5) * .45}s"></i>`; }).join("");
-}
+/* ================= النصوص ================= */
+const T = {
+ar: {
+  brand: 'سيكرت <span>سانتا</span>', brandTxt: 'سيكرت سانتا', heroSub: 'قرعة هدايا، ومحدش يعرف مين طلع لمين.',
+  how: 'إزاي بتشتغل؟', how1: 'اكتب الأسامي واختار الديزاين.', how2: 'ابعت اللينك على الجروب.', how3: 'كل واحد يدوس على اسمه ويشوف هيجيب هدية لمين. النتايج متشفرة، ومحدش يقدر يشوفها ولا حتى المنظّم.',
+  newDraw: 'قرعة جديدة', title: 'اسم المناسبة أو الجروب', titlePh: 'مثلاً: كريسماس العيلة ٢٠٢٦',
+  people: 'المشاركين', namePh: 'اكتب اسم واضغط ضيف', add: 'ضيف', noNames: 'لسه مفيش أسامي', count: '{n} من ٢٠', max: 'وصلت للحد الأقصى',
+  design: 'الديزاين', xmas: 'كريسماس', other: 'مناسبات تانية', listen: 'اسمع الموسيقى',
+  settings: 'إعدادات', budget: 'الميزانية', budgetPh: 'مثلاً: ٥٠٠ جنيه', date: 'ميعاد التبادل',
+  view: 'النتيجة تتشاف', viewOnce: 'مرة واحدة', viewAgain: 'أكتر من مرة', viewAgainHint: 'كل واحد يختار كود من ٤ أرقام يفتح بيه النتيجة تاني.',
+  musicOn: 'موسيقى للي بيسحب', method: 'طريقة السحب', multiLbl: 'حد يسحب لأكتر من شخص', multiHint: 'زي الأب أو الأم يسحبوا للأولاد من نفس الموبايل. لو مقفولة، كل موبايل يسحب مرة واحدة بس.', drewFor: 'سحبت من الموبايل ده لـ: {n}', drawMore: 'تقدر تسحب لحد تاني.', pairsLbl: 'ميطلعوش لبعض', pairsHint: 'زي الزوج والزوجة أو الإخوات.', fixedLbl: 'محددين مسبقاً', fixedHint: 'لو عايز حد معين يطلعله شخص معين.', choose: 'اختار', errPair: 'اختار اسمين مختلفين.', exists: 'موجودة بالفعل',
+  create: 'اعمل القرعة', creating: 'بنعمل القرعة…',
+  errMin: 'محتاج ٣ أسامي على الأقل.', errDup: 'الاسم ده موجود. ميّزه بحاجة (مثلاً: أحمد الكبير).', errTitle: 'اكتب اسم المناسبة.', errRules: 'الاختيارات دي مينفعش تتحقق مع بعض. شيل حاجة من طريقة السحب أو قلل عدد الأسامي لكل واحد.', errSave: 'حصلت مشكلة في الحفظ. اتأكد من النت وجرب تاني.',
+  ready: 'القرعة جاهزة', readySub: 'ابعت اللينك ده على الجروب.', copy: 'انسخ', copied: 'اتنسخ', copyFail: 'اضغط مطوّل على اللينك وانسخه', wa: 'واتساب', open: 'افتح',
+  mine: 'قرعاتك', follow: 'تابع', drewOf: 'سحبوا {a} من {b}', people_n: '{n} مشارك',
+  waText: '🎁 {t}\nادخل اختار اسمك وشوف هتجيب هدية لمين:\n{u}',
+  pick: 'دوس على اسمك', youAre: 'إنت {n}؟', onceNote: 'هتشوف النتيجة مرة واحدة بس.', codeNote: 'اختار كود من ٤ أرقام تفتكره، عشان تشوف النتيجة تاني بعدين.', codeAsk: 'اكتب الكود بتاعك', codeBad: 'الكود غلط', code4: 'الكود لازم يكون ٤ أرقام',
+  yes: 'أيوه، افتح', back: 'رجوع', giftFor: '{n}، هتجيب هدية لـ', giftsFor: '{n}، هتجيب هدايا لـ', onceWarn: 'مش هتظهر تاني. خد سكرين شوت.', againWarn: 'تقدر تشوفها تاني بالكود بتاعك.', gotIt: 'تمام',
+  drew: '✓', seeAgain: 'شوف تاني', taken: 'الاسم ده حد سحبه قبلك', oops: 'حصلت مشكلة، جرب تاني',
+  lockMsg: 'سحبت من الموبايل ده باسم {n}.', allDone: 'كل الناس سحبت!',
+  budgetTag: 'الميزانية: <b>{v}</b>', dateTag: 'التبادل: <b>{v}</b>',
+  badLink: 'اللينك ده مش مظبوط', badLinkSub: 'اطلب اللينك تاني من المنظّم.', notFound: 'القرعة دي مش موجودة', netErr: 'مش قادرين نوصل', netErrSub: 'اتأكد من النت وجرب تاني.', slow: 'النت بطيء', slowSub: 'اقفل الصفحة وافتحها تاني.', home: 'الرئيسية', loading: 'لحظة…',
+  dev: 'المطوّر K R M', demo: 'نسخة تجريبية', remove: 'شيل', lang: 'EN', music: 'موسيقى', langName: 'English'
+},
+en: {
+  brand: 'Secret <span>Santa</span>', brandTxt: 'Secret Santa', heroSub: 'A gift draw where nobody knows who got whom.',
+  how: 'How does it work?', how1: 'Add the names and pick a design.', how2: 'Send the link to your group.', how3: 'Everyone taps their name to see who they’re giving a gift to. Results are encrypted, so nobody can see them, not even the organizer.',
+  newDraw: 'New draw', title: 'Occasion or group name', titlePh: 'e.g. Family Christmas 2026',
+  people: 'Participants', namePh: 'Type a name, then Add', add: 'Add', noNames: 'No names yet', count: '{n} of 20', max: 'Limit reached',
+  design: 'Design', xmas: 'Christmas', other: 'Other occasions', listen: 'Play music',
+  settings: 'Settings', budget: 'Budget', budgetPh: 'e.g. $25', date: 'Exchange date',
+  view: 'Result can be seen', viewOnce: 'Once', viewAgain: 'More than once', viewAgainHint: 'Each person picks a 4-digit code to open their result again.',
+  musicOn: 'Music for players', method: 'Draw method', multiLbl: 'One person can draw for others', multiHint: 'e.g. a parent drawing for their kids on one phone. When off, each phone draws only once.', drewFor: 'Drawn on this phone for: {n}', drawMore: 'You can draw for someone else.', pairsLbl: 'Keep apart', pairsHint: 'e.g. couples or siblings.', fixedLbl: 'Pre-set', fixedHint: 'If someone must get a specific person.', choose: 'Choose', errPair: 'Pick two different names.', exists: 'Already added',
+  create: 'Create the draw', creating: 'Drawing…',
+  errMin: 'Add at least 3 names.', errDup: 'That name is already there. Make it unique (e.g. Sam B.).', errTitle: 'Give the occasion a name.', errRules: 'These choices can’t all be met. Remove something from the draw method or lower the names per person.', errSave: 'Couldn’t save. Check your connection and try again.',
+  ready: 'Your draw is ready', readySub: 'Send this link to the group.', copy: 'Copy', copied: 'Copied', copyFail: 'Long-press the link to copy it', wa: 'WhatsApp', open: 'Open',
+  mine: 'Your draws', follow: 'Track', drewOf: '{a} of {b} have drawn', people_n: '{n} people',
+  waText: '🎁 {t}\nTap your name to see who you’re giving a gift to:\n{u}',
+  pick: 'Tap your name', youAre: 'Are you {n}?', onceNote: 'You’ll see the result only once.', codeNote: 'Choose a 4-digit code you’ll remember, so you can see your result again later.', codeAsk: 'Enter your code', codeBad: 'Wrong code', code4: 'The code must be 4 digits',
+  yes: 'Yes, open it', back: 'Back', giftFor: '{n}, you’re giving a gift to', giftsFor: '{n}, you’re giving gifts to', onceWarn: 'This won’t show again. Take a screenshot.', againWarn: 'You can see it again with your code.', gotIt: 'Got it',
+  drew: '✓', seeAgain: 'See again', taken: 'Someone already picked that name', oops: 'Something went wrong, try again',
+  lockMsg: 'This phone already drew as {n}.', allDone: 'Everyone has drawn!',
+  budgetTag: 'Budget: <b>{v}</b>', dateTag: 'Exchange: <b>{v}</b>',
+  badLink: 'This link isn’t right', badLinkSub: 'Ask the organizer to send it again.', notFound: 'This draw doesn’t exist', netErr: 'Can’t connect', netErrSub: 'Check your connection and try again.', slow: 'Slow connection', slowSub: 'Close the page and open it again.', home: 'Home', loading: 'One moment…',
+  dev: 'Made by K R M', demo: 'Demo', remove: 'Remove', lang: 'ع', music: 'Music', langName: 'العربية'
+}};
+let LANG = ls.get("ss-lang", null) || "ar";
+const t = (k, v = {}) => (T[LANG][k] ?? T.ar[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const num = n => Number(n).toLocaleString(LANG === "ar" ? "ar-EG" : "en-US");
 
-/* ---------- gift svg ---------- */
-function gift(tag) {
-  return `<svg viewBox="0 0 260 270" role="img" aria-label="علبة هدية">
-  <ellipse cx="130" cy="252" rx="104" ry="12" fill="rgba(0,0,0,.28)"/>
-  <rect x="40" y="118" width="180" height="128" rx="6" fill="#d7263d"/>
-  <rect x="130" y="118" width="90" height="128" fill="#9c1227"/>
-  <rect x="117" y="118" width="26" height="128" fill="#f5c04a"/>
-  <rect x="130" y="118" width="13" height="128" fill="#c98f17"/>
-  <rect x="40" y="118" width="180" height="8" fill="rgba(0,0,0,.18)"/>
-  <g class="lid">
-    <path d="M128 92 C 92 34, 52 64, 126 94 Z" fill="#f5c04a" stroke="#c98f17" stroke-width="3"/>
-    <path d="M132 92 C 168 34, 208 64, 134 94 Z" fill="#e7ad2c" stroke="#c98f17" stroke-width="3"/>
-    <rect x="30" y="90" width="200" height="34" rx="7" fill="#e8394f"/>
-    <rect x="130" y="90" width="100" height="34" rx="0" fill="#b5182f"/>
-    <rect x="30" y="90" width="200" height="5" rx="3" fill="rgba(255,255,255,.35)"/>
-    <rect x="115" y="90" width="30" height="34" fill="#f5c04a"/>
-    <rect x="130" y="90" width="15" height="34" fill="#c98f17"/>
-    <circle cx="130" cy="92" r="11" fill="#f5c04a" stroke="#c98f17" stroke-width="3"/>
-  </g>
-  ${tag ? `<path d="M142 96 C 170 110, 182 130, 188 150" fill="none" stroke="#f3ece0" stroke-width="2.5"/>
-  <g transform="rotate(14 205 175)"><path d="M180 150 h44 a8 8 0 0 1 8 8 v44 a8 8 0 0 1 -8 8 h-44 a8 8 0 0 1 -8 -8 v-44 a8 8 0 0 1 8 -8z" fill="#fff8ec"/><circle cx="202" cy="160" r="4" fill="#0c3527"/><text x="202" y="200" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="34" fill="#d7263d">؟</text></g>` : ""}
+/* ================= الديزاينات ================= */
+const THEMES = {
+  pine: { xmas: 1, name: { ar: "كريسماس كلاسيك", en: "Classic Christmas" }, scheme: "light",
+    v: { sky1: "#ffffff", sky2: "#fdeee0", bg: "#fff8f0", bg2: "rgba(255,255,255,.88)", line: "rgba(200,30,50,.18)", ink: "#0f3d2b", soft: "#3f5f50", acc: "#d62839", acc2: "#ff5c6c", accInk: "#ffffff", card: "#ffffff", cardInk: "#16261e", cardMute: "#5f6b64", cardLine: "#efe2d6", strong: "#137a46", dot1: "rgba(214,40,57,.45)", dot2: "rgba(242,182,50,.6)", fl: "#d9e6f2" },
+    colors: ["#e3263b", "#1f9d55", "#f2b632", "#0f6b3c", "#ff7a7a", "#ffffff"], gift: ["#e3263b", "#b0182b", "#f2b632", "#c98f17"],
+    deco: "lights", fx: 0, scene: "forest", moon: "", shapes: ["bauble", "gift", "star", "bell", "stocking", "candy"], song: "jingle" },
+  snow: { xmas: 1, name: { ar: "شتا أبيض", en: "White winter" }, scheme: "light",
+    v: { sky1: "#ffffff", sky2: "#d9ebff", bg: "#f4f9ff", bg2: "rgba(255,255,255,.88)", line: "rgba(40,100,200,.18)", ink: "#13315c", soft: "#3f5a80", acc: "#2f6fd6", acc2: "#5b95f0", accInk: "#ffffff", card: "#ffffff", cardInk: "#13233d", cardMute: "#5b6a82", cardLine: "#dde8f6", strong: "#1f5fbf", dot1: "rgba(47,111,214,.35)", dot2: "rgba(242,182,50,.55)", fl: "#9cc4f0" },
+    colors: ["#2f7de1", "#f2b632", "#7cc4ff", "#1d4e89", "#ffd978", "#ffffff"], gift: ["#2f7de1", "#1d58b0", "#f2b632", "#c98f17"],
+    deco: "lights", fx: 1, scene: "village", moon: "", shapes: ["flake", "bauble", "star", "gift", "bell", "flake"], song: "wewish" },
+  ginger: { xmas: 1, name: { ar: "بيت الجنجربريد", en: "Gingerbread" }, scheme: "light",
+    v: { sky1: "#fffaf2", sky2: "#ffe2c4", bg: "#fff4e6", bg2: "rgba(255,255,255,.85)", line: "rgba(160,80,40,.2)", ink: "#4a2614", soft: "#7a5038", acc: "#c8202f", acc2: "#ef4a57", accInk: "#ffffff", card: "#ffffff", cardInk: "#2a1a10", cardMute: "#7b6352", cardLine: "#f0dfcb", strong: "#1f8a4c", dot1: "rgba(200,32,47,.4)", dot2: "rgba(31,138,76,.4)", fl: "#ffffff" },
+    colors: ["#d62839", "#1f9d55", "#f2b632", "#e39b5f", "#ff9fc4", "#ffffff"], gift: ["#1f9d55", "#13723c", "#d62839", "#a51b29"],
+    deco: "bunting", fx: 0, scene: "ginger", moon: "", shapes: ["cookie", "gift", "stocking", "candy", "cupcake", "star"], song: "deck" },
+  ramadan: { xmas: 0, name: { ar: "رمضان والعيد", en: "Ramadan & Eid" }, scheme: "dark",
+    v: { sky1: "#080626", sky2: "#26307a", bg: "#1c1947", bg2: "rgba(24,20,70,.82)", line: "rgba(200,190,255,.28)", ink: "#fbf5e6", soft: "#dcd8f3", acc: "#f2c14e", acc2: "#ffdf8f", accInk: "#241c00", card: "#fffaf0", cardInk: "#1c1947", cardMute: "#5f5a7f", cardLine: "#e7e1d0", strong: "#3a3196", dot1: "rgba(255,240,200,.55)", dot2: "rgba(242,193,78,.4)" },
+    colors: ["#f2c14e", "#3fd0bd", "#ff9f4a", "#fbf5e6", "#a991ff", "#ff7eb3"], gift: ["#3fd0bd", "#1f9a8b", "#f2c14e", "#c99a22"],
+    deco: "lanterns", fx: 0, scene: "mosque", moon: "crescent", shapes: ["lantern", "moon", "star", "gift", "lantern", "candy"], song: "hijaz" },
+  party: { xmas: 0, name: { ar: "حفلة", en: "Party" }, scheme: "light",
+    v: { sky1: "#fff6d6", sky2: "#ffd6c4", bg: "#fff4d9", bg2: "rgba(255,255,255,.75)", line: "rgba(35,35,59,.12)", ink: "#23233b", soft: "#4f4b66", acc: "#00a3a3", acc2: "#22c3c3", accInk: "#ffffff", card: "#ffffff", cardInk: "#23233b", cardMute: "#6b6880", cardLine: "#ece4d2", strong: "#008080", dot1: "rgba(0,163,163,.55)", dot2: "rgba(255,111,174,.55)" },
+    colors: ["#00a8a8", "#ffb000", "#3d7dff", "#ff6fae", "#5cc954", "#8a5cff"], gift: ["#3d7dff", "#2456c4", "#ffb000", "#c98700"],
+    deco: "bunting", fx: 0, scene: "party", moon: "", shapes: ["balloon", "gift", "star", "cupcake", "candy", "balloon"], song: "party" }
+};
+let THEME = "pine";
+
+/* ---------- أشكال الأسامي (SVG 100x100) بأكتر من لون ---------- */
+const dk = (hex, k = .72) => { const n = parseInt(hex.slice(1), 16); const f = x => Math.round(x * k).toString(16).padStart(2, "0"); return "#" + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); };
+const F = n => +n.toFixed(1);
+function starPts(cx, cy, R, r) { let p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push(F(cx + rr * Math.cos(a)) + "," + F(cy + rr * Math.sin(a))); } return p.join(" "); }
+const spark = (x, y, s, c) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="${c}"/>`;
+const SHAPES = {
+  bauble: (a, b, c) => `<line x1="50" y1="0" x2="50" y2="15" stroke="#d9c79f" stroke-width="1.6"/><rect x="42" y="13" width="16" height="10" rx="2" fill="#d4b25a"/><circle cx="50" cy="58" r="34" fill="${a}"/><path d="M17 51Q50 61 83 51L84 63Q50 74 16 63Z" fill="${b}"/><path d="M17 51Q50 61 83 51" stroke="${c}" stroke-width="2.5" fill="none" stroke-dasharray="2 5" stroke-linecap="round"/>${[[36, 38], [64, 38], [50, 33], [37, 81], [63, 81], [50, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`).join("")}<path d="M50 24a34 34 0 0 1 0 68a24 34 0 0 0 0-68z" fill="#000" opacity=".12"/><ellipse cx="37" cy="45" rx="5" ry="9" fill="#fff" opacity=".5" transform="rotate(30 37 45)"/>`,
+  gift: (a, b, c) => `<rect x="18" y="44" width="64" height="46" rx="3" fill="${a}"/>${[[27, 56], [36, 76], [66, 58], [72, 80], [27, 84], [62, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`).join("")}<rect x="50" y="44" width="32" height="46" fill="#000" opacity=".1"/><rect x="14" y="33" width="72" height="14" rx="3" fill="${a}"/><rect x="50" y="33" width="36" height="14" fill="#000" opacity=".08"/><rect x="44" y="33" width="12" height="57" fill="${b}"/><path d="M49 33C36 12 20 24 47 34ZM51 33C64 12 80 24 53 34Z" fill="${b}" stroke="${dk(b)}" stroke-width="1.5"/><circle cx="50" cy="33" r="4.5" fill="${c}"/>`,
+  star: (a, b, c) => `<polygon points="${starPts(50, 54, 44, 19)}" fill="${a}" stroke="${dk(a)}" stroke-width="2" stroke-linejoin="round"/><polygon points="${starPts(50, 54, 25, 11)}" fill="${b}"/><circle cx="50" cy="54" r="5" fill="${c}"/>${spark(84, 16, 9, c)}${spark(14, 26, 6, b)}`,
+  bell: (a, b, c) => `<path d="M50 18C33 18 27 35 27 50C27 64 21 72 14 79H86C79 72 73 64 73 50C73 35 67 18 50 18Z" fill="${a}"/><path d="M50 18C67 18 73 35 73 50C73 64 79 72 86 79H50Z" fill="#000" opacity=".12"/><path d="M27 58Q50 66 73 58" stroke="${c}" stroke-width="4" fill="none"/><rect x="12" y="77" width="76" height="8" rx="4" fill="${c}"/><circle cx="50" cy="90" r="7" fill="${dk(a)}"/><path d="M50 16C38 2 26 10 48 18ZM50 16C62 2 74 10 52 18Z" fill="${b}" stroke="${dk(b)}" stroke-width="1.5"/><circle cx="50" cy="17" r="4" fill="${dk(b)}"/>`,
+  stocking: (a, b, c) => `<path d="M34 20H66V58C66 63 70 66 78 70C90 76 89 94 73 94H48C37 94 34 85 34 76Z" fill="${a}"/><path d="M34 36H66V44H34ZM34 52H66V60H34Z" fill="${c}"/><path d="M71 69C88 74 90 94 73 94H64C76 88 74 74 66 68Z" fill="${b}"/><path d="M34 76C34 85 37 94 48 94H52C44 90 42 80 44 74Z" fill="${b}"/><rect x="29" y="8" width="42" height="16" rx="5" fill="#fff8ec"/><circle cx="36" cy="16" r="2.4" fill="${b}"/><circle cx="50" cy="16" r="2.4" fill="${b}"/><circle cx="64" cy="16" r="2.4" fill="${b}"/>`,
+  flake: (a, b, c) => `<g stroke="${a}" stroke-width="5.5" stroke-linecap="round" fill="none">${[0, 60, 120].map(r => `<g transform="rotate(${r} 50 52)"><path d="M50 12V92M39 21L50 32L61 21M39 83L50 72L61 83"/></g>`).join("")}</g>${[0, 60, 120, 180, 240, 300].map(r => `<circle cx="50" cy="11" r="4.5" fill="${c}" transform="rotate(${r} 50 52)"/>`).join("")}<polygon points="${starPts(50, 52, 13, 6)}" fill="${b}"/>`,
+  cookie: (a, b, c) => `<g fill="#c98a55"><circle cx="50" cy="24" r="15"/><rect x="34" y="36" width="32" height="38" rx="12"/><rect x="16" y="40" width="68" height="14" rx="7"/><rect x="33" y="62" width="14" height="32" rx="7" transform="rotate(12 40 66)"/><rect x="53" y="62" width="14" height="32" rx="7" transform="rotate(-12 60 66)"/></g><g fill="#fff"><circle cx="45" cy="21" r="2.4"/><circle cx="55" cy="21" r="2.4"/></g><path d="M44 29Q50 34 56 29M18 44q4 6 8 0M74 44q4 6 8 0M36 88q5-5 9 1M55 89q4-6 9-1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 38L50 42L58 38L58 46L50 42L42 46Z" fill="${b}"/><circle cx="50" cy="53" r="3.6" fill="${c}"/><circle cx="50" cy="64" r="3.6" fill="${a === "#fff1dd" ? b : a}"/>`,
+  lantern: (a, b, c) => `<circle cx="50" cy="7" r="5" fill="none" stroke="${dk(a)}" stroke-width="3"/><path d="M40 12H60L68 26H32Z" fill="${c}"/><path d="M30 26H70L63 78H37Z" fill="${a}"/><path d="M38 31H62L57 73H43Z" fill="#fff2b0"/><path d="M38 31H50V73H43Z" fill="${b}" opacity=".45"/><path d="M50 31V73M44 31L46 73M56 31L54 73" stroke="${dk(a)}" stroke-width="1.6"/><path d="M37 78H63L57 88H43Z" fill="${c}"/><circle cx="50" cy="52" r="4" fill="${c}" opacity=".9"/><path d="M50 88V97" stroke="${dk(a)}" stroke-width="3"/>`,
+  moon: (a, b, c) => `<path d="M60 10A42 42 0 1 0 60 94A22 42 0 1 1 60 10Z" fill="${a}" stroke="${dk(a)}" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="44" r="3" fill="${dk(a)}" opacity=".5"/><circle cx="36" cy="68" r="4" fill="${dk(a)}" opacity=".4"/><path d="M78 30V46" stroke="${dk(b)}" stroke-width="1.5"/><polygon points="${starPts(78, 54, 12, 5)}" fill="${b}" stroke="${dk(b)}" stroke-width="1.5" stroke-linejoin="round"/>${spark(88, 14, 7, c)}`,
+  balloon: (a, b, c) => `<path d="M50 76Q42 88 52 98" stroke="#9a94a8" stroke-width="1.6" fill="none"/><ellipse cx="50" cy="40" rx="28" ry="33" fill="${a}"/><path d="M50 7C40 20 40 60 50 73C60 60 60 20 50 7Z" fill="${b}" opacity=".85"/><polygon points="${starPts(50, 40, 8, 3.5)}" fill="${c}"/><path d="M45 79L50 72L55 79Z" fill="${dk(a)}"/><path d="M50 78C44 84 40 80 44 77ZM50 78C56 84 60 80 56 77Z" fill="${c}"/><ellipse cx="37" cy="27" rx="5" ry="9" fill="#fff" opacity=".55" transform="rotate(25 37 27)"/>`,
+  candy: (a, b, c) => `<path d="M24 50L6 36V64ZM76 50L94 36V64Z" fill="${c}"/><path d="M24 50L12 42M24 50L12 58M76 50L88 42M76 50L88 58" stroke="${dk(c)}" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="28" ry="22" fill="${a}"/><path d="M32 34L52 72M44 29L64 70M56 29L72 62M26 46L38 70" stroke="${b}" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="50" rx="28" ry="22" fill="none" stroke="${dk(a)}" stroke-width="2"/><ellipse cx="40" cy="40" rx="6" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-25 40 40)"/>`,
+  cupcake: (a, b, c) => `<path d="M24 56H76L68 94H32Z" fill="${b}"/><path d="M33 56L37 94M44 56L46 94M56 56L54 94M67 56L63 94" stroke="${dk(b)}" stroke-width="2"/><ellipse cx="50" cy="54" rx="30" ry="10" fill="${a}"/><ellipse cx="50" cy="44" rx="24" ry="10" fill="${a}"/><ellipse cx="50" cy="34" rx="16" ry="9" fill="${a}"/><path d="M28 50q22 8 44 0" stroke="${dk(a, .85)}" stroke-width="2" fill="none"/><circle cx="50" cy="20" r="7" fill="${c}"/><path d="M50 13q3-8 9-9" stroke="#3d6b3a" stroke-width="2" fill="none"/>${[[36, 44], [60, 40], [46, 30], [62, 52], [40, 54]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="6" height="2.6" rx="1.3" fill="${i % 2 ? c : "#fff"}" transform="rotate(${i * 37} ${x + 3} ${y + 1})"/>`).join("")}`
+};
+const shapeSvg = (k, cols) => `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[k](...cols)}</svg>`;
+function giftBig(th, tag) {
+  const [b, s, r, rs] = th.gift;
+  return `<svg viewBox="0 0 260 270" role="img" aria-label="gift">
+  <ellipse cx="130" cy="252" rx="104" ry="12" fill="rgba(0,0,0,.25)"/>
+  <rect x="40" y="118" width="180" height="128" rx="6" fill="${b}"/><rect x="130" y="118" width="90" height="128" fill="${s}"/>
+  ${[[62, 150], [92, 200], [180, 160], [200, 215], [70, 228], [168, 230]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${th.colors[2]}" opacity=".9"/>`).join("")}
+  <rect x="117" y="118" width="26" height="128" fill="${r}"/><rect x="130" y="118" width="13" height="128" fill="${rs}"/>
+  <rect x="40" y="118" width="180" height="8" fill="rgba(0,0,0,.14)"/>
+  <g class="lid"><path d="M128 92C92 34 52 64 126 94Z" fill="${r}" stroke="${rs}" stroke-width="3"/><path d="M132 92C168 34 208 64 134 94Z" fill="${r}" stroke="${rs}" stroke-width="3"/>
+  <rect x="30" y="90" width="200" height="34" rx="7" fill="${b}"/><rect x="130" y="90" width="100" height="34" fill="${s}"/><rect x="30" y="90" width="200" height="5" rx="3" fill="rgba(255,255,255,.35)"/>
+  <rect x="115" y="90" width="30" height="34" fill="${r}"/><rect x="130" y="90" width="15" height="34" fill="${rs}"/><circle cx="130" cy="92" r="11" fill="${r}" stroke="${rs}" stroke-width="3"/></g>
+  ${tag ? `<path d="M142 96C170 110 182 130 188 150" fill="none" stroke="${th.v.ink}" stroke-width="2.5"/><g transform="rotate(14 205 175)"><path d="M180 150h44a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8v-44a8 8 0 0 1 8-8z" fill="${th.v.card}"/><circle cx="202" cy="160" r="4" fill="${th.v.bg}"/><text x="202" y="200" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="34" fill="${th.v.strong}">?</text></g>` : ""}
 </svg>`;
 }
 
-/* ---------- crypto ---------- */
+/* ---------- المنظر اللي في الخلفية ---------- */
+function pineTree(x, y, h, f) { const w = h * .55; return `<path d="M${F(x)} ${F(y - h)}L${F(x + w * .32)} ${F(y - h * .64)}H${F(x + w * .17)}L${F(x + w * .46)} ${F(y - h * .33)}H${F(x + w * .28)}L${F(x + w * .6)} ${F(y - h * .08)}H${F(x - w * .6)}L${F(x - w * .28)} ${F(y - h * .33)}H${F(x - w * .46)}L${F(x - w * .17)} ${F(y - h * .64)}H${F(x - w * .32)}Z" fill="${f}"/><rect x="${F(x - w * .07)}" y="${F(y - h * .09)}" width="${F(w * .14)}" height="${F(h * .1)}" fill="${f}"/>`; }
+function hill(y, amp, f, ph, fr = 170) { let d = "M0 420L0 " + F(y); for (let x = 0; x <= 1200; x += 40) d += "L" + x + " " + F(y - amp * (.5 + .5 * Math.sin(x / fr + ph))); return `<path d="${d}L1200 420Z" fill="${f}"/>`; }
+function house(x, y, w, h, wall, roof, win, top, iced) {
+  const rh = w * .5, L = x - w / 2, R = x + w / 2;
+  let s = `<rect x="${F(L)}" y="${F(y - h)}" width="${F(w)}" height="${F(h)}" fill="${wall}"/><polygon points="${F(L - 7)},${F(y - h)} ${F(x)},${F(y - h - rh)} ${F(R + 7)},${F(y - h)}" fill="${roof}"/>`;
+  if (top === "snow") s += `<polyline points="${F(L - 7)},${F(y - h)} ${F(x)},${F(y - h - rh)} ${F(R + 7)},${F(y - h)}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (iced) { for (let i = 0; i <= 6; i++) { const tt = i / 6; s += `<circle cx="${F(L - 7 + (x - L + 7) * tt)}" cy="${F(y - h - rh * tt + 3)}" r="4" fill="#fff"/><circle cx="${F(x + (R + 7 - x) * tt)}" cy="${F(y - h - rh * (1 - tt) + 3)}" r="4" fill="#fff"/>`; } s += `<path d="M${F(L)} ${F(y - h + 6)}q${F(w / 8)} 9 ${F(w / 4)} 0t${F(w / 4)} 0t${F(w / 4)} 0t${F(w / 4)} 0" stroke="#fff" stroke-width="3.5" fill="none"/>`; }
+  s += `<rect x="${F(L + w * .14)}" y="${F(y - h * .72)}" width="${F(w * .22)}" height="${F(h * .26)}" rx="2" fill="${win}"/><rect x="${F(R - w * .36)}" y="${F(y - h * .72)}" width="${F(w * .22)}" height="${F(h * .26)}" rx="2" fill="${win}"/><rect x="${F(x - w * .1)}" y="${F(y - h * .4)}" width="${F(w * .2)}" height="${F(h * .4)}" rx="${F(w * .1)}" fill="${iced ? "#1f9d55" : win}" opacity="${iced ? 1 : .85}"/>`;
+  return s;
+}
+function mosque(x, y, s, f, win) {
+  const S = v => F(v * s);
+  let o = `<rect x="${F(x - S(70))}" y="${F(y - S(60))}" width="${S(140)}" height="${S(60)}" fill="${f}"/>`;
+  o += `<path d="M${F(x - S(44))} ${F(y - S(60))}C${F(x - S(44))} ${F(y - S(118))} ${F(x + S(44))} ${F(y - S(118))} ${F(x + S(44))} ${F(y - S(60))}Z" fill="${f}"/><path d="M${F(x)} ${F(y - S(103))}V${F(y - S(122))}" stroke="${f}" stroke-width="${S(3)}"/><circle cx="${F(x)}" cy="${F(y - S(126))}" r="${S(4)}" fill="${win}"/>`;
+  for (const k of [-1, 1]) {
+    const cx = x + k * S(52);
+    o += `<path d="M${F(cx - S(18))} ${F(y - S(60))}C${F(cx - S(18))} ${F(y - S(84))} ${F(cx + S(18))} ${F(y - S(84))} ${F(cx + S(18))} ${F(y - S(60))}Z" fill="${f}"/>`;
+    const mx = x + k * S(92);
+    o += `<rect x="${F(mx - S(6))}" y="${F(y - S(150))}" width="${S(12)}" height="${S(150)}" fill="${f}"/><rect x="${F(mx - S(10))}" y="${F(y - S(112))}" width="${S(20)}" height="${S(6)}" fill="${f}"/><path d="M${F(mx - S(7))} ${F(y - S(150))}L${F(mx)} ${F(y - S(176))}L${F(mx + S(7))} ${F(y - S(150))}Z" fill="${f}"/><rect x="${F(mx - S(2.5))}" y="${F(y - S(135))}" width="${S(5)}" height="${S(12)}" rx="${S(2.5)}" fill="${win}"/>`;
+  }
+  for (let i = -2; i <= 2; i++) o += `<path d="M${F(x + i * S(24) - S(6))} ${F(y - S(12))}V${F(y - S(36))}a${S(6)} ${S(7)} 0 0 1 ${S(12)} 0V${F(y - S(12))}Z" fill="${win}"/>`;
+  return o;
+}
+function sceneSvg(th) {
+  const r = seeded(hashStr(th.scene)), W = 1200;
+  let s = "";
+  if (th.scene === "forest") {
+    s += hill(250, 60, "#e3f2e8", 1, 220);
+    for (let i = 0; i < 26; i++) s += pineTree(i * 48 + r() * 20, 290 - r() * 30, 60 + r() * 40, "#9fd4b2");
+    s += hill(320, 40, "#ffffff", 3);
+    for (let i = 0; i < 14; i++) { const x = i * 92 + r() * 40, h = 120 + r() * 60, y = 350; s += pineTree(x, y, h, i % 3 ? "#1f9d55" : "#137a46"); if (r() > .45) for (let j = 0; j < 6; j++) { const yy = y - h * (.15 + j * .12), ww = h * .55 * (.55 - j * .07); s += `<circle cx="${F(x + (j % 2 ? 1 : -1) * ww * r())}" cy="${F(yy)}" r="3.2" fill="${th.colors[(i + j) % th.colors.length]}"/>`; } }
+    s += hill(392, 22, "#f6f9fb", 5);
+    for (const x of [40, 140, 1060, 1170]) s += pineTree(x, 430, 230 + r() * 40, "#0f6b3c");
+    for (let i = 0; i < 9; i++) { const x = 160 + i * 110 + r() * 40; s += `<rect x="${F(x - 16)}" y="388" width="32" height="26" rx="3" fill="${["#e3263b", "#f2b632", "#1f9d55"][i % 3]}"/><rect x="${F(x - 3)}" y="388" width="6" height="26" fill="#fff"/><rect x="${F(x - 16)}" y="398" width="32" height="5" fill="#fff"/>`; }
+  } else if (th.scene === "village") {
+    s += hill(260, 70, "#cfe2fb", .5, 200);
+    for (let i = 0; i < 20; i++) s += pineTree(i * 64 + r() * 20, 280 - r() * 20, 50 + r() * 30, "#a9c8f0");
+    s += hill(320, 45, "#ffffff", 2.2);
+    for (let i = 0; i < 7; i++) { const x = 90 + i * 170 + r() * 50; s += house(x, 340 - r() * 10, 70 + r() * 30, 52 + r() * 22, ["#2f7de1", "#ffffff", "#1d4e89"][i % 3], "#f2b632", "#ffd166", "snow"); }
+    s += hill(380, 28, "#f4f8fe", 4);
+    for (const x of [30, 120, 1080, 1175]) s += pineTree(x, 430, 190 + r() * 40, "#2f6fd6");
+  } else if (th.scene === "ginger") {
+    s += hill(280, 40, "#ffd3ad", 1);
+    for (let i = 0; i < 6; i++) { const x = 100 + i * 200 + r() * 40; s += house(x, 350, 100 + r() * 30, 70 + r() * 20, "#c27a45", "#8a4a26", "#ffd166", "", 1); }
+    s += hill(370, 20, "#ffffff", 3);
+    for (let i = 0; i < 16; i++) { const x = r() * W, y = 385 + r() * 30, c = th.colors[i % th.colors.length]; s += `<path d="M${F(x - 12)} ${F(y)}a12 14 0 0 1 24 0z" fill="${c}"/><ellipse cx="${F(x - 4)}" cy="${F(y - 8)}" rx="3" ry="2" fill="#fff" opacity=".6"/>`; }
+    for (const x of [60, 1140]) s += `<path d="M${x} 420V300a22 22 0 0 1 44 0" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${x} 420V300a22 22 0 0 1 44 0" stroke="#d62839" stroke-width="12" fill="none" stroke-dasharray="14 14" stroke-linecap="butt"/>`;
+  } else if (th.scene === "mosque") {
+    let city = ""; for (let x = 0; x < W; x += 30 + r() * 30) { const h = 40 + r() * 90, w = 26 + r() * 30; city += `<rect x="${F(x)}" y="${F(330 - h)}" width="${F(w)}" height="${F(h + 100)}" fill="#1d1a55"/>`; if (r() > .4) city += `<rect x="${F(x + w * .3)}" y="${F(330 - h + 14)}" width="5" height="7" fill="#f2c14e" opacity=".7"/>`; }
+    s += city + mosque(250, 368, .75, "#18154a", "#ffdf8f") + mosque(960, 368, .8, "#18154a", "#ffdf8f") + mosque(600, 362, 1.35, "#100d36", "#f2c14e");
+    s += hill(392, 14, "#0d0b2e", 2);
+  } else if (th.scene === "party") {
+    const cs = th.colors;
+    for (let i = 0; i < 60; i++) { const x = r() * W, y = r() * 300, c = cs[i % cs.length]; s += r() > .5 ? `<rect x="${F(x)}" y="${F(y)}" width="10" height="5" rx="1.5" fill="${c}" transform="rotate(${F(r() * 180)} ${F(x)} ${F(y)})"/>` : `<circle cx="${F(x)}" cy="${F(y)}" r="${F(2.5 + r() * 3)}" fill="${c}"/>`; }
+    const wave = (y, amp, f, ph) => hill(y, amp, f, ph, 90);
+    s += wave(330, 40, cs[0], 0) + wave(360, 34, cs[1], 1.6) + wave(390, 26, cs[3], 3.1);
+    for (const [x, c] of [[70, cs[2]], [130, cs[3]], [1080, cs[1]], [1140, cs[0]]]) s += `<path d="M${x} 330Q${x - 10} 380 ${x + 6} 420" stroke="#8a8399" stroke-width="2" fill="none"/><ellipse cx="${x}" cy="300" rx="32" ry="38" fill="${c}"/><ellipse cx="${x - 10}" cy="286" rx="6" ry="11" fill="#fff" opacity=".5"/>`;
+  }
+  return `<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- تطبيق الديزاين ---------- */
+function applyTheme(key) {
+  THEME = THEMES[key] ? key : "pine";
+  const th = THEMES[THEME], st = document.documentElement.style;
+  for (const [k, v] of Object.entries(th.v)) st.setProperty("--" + k, v);
+  st.colorScheme = th.scheme;
+  $('meta[name="theme-color"]').content = th.v.sky1;
+  $("#scene").innerHTML = (th.moon ? `<i class="moon ${th.moon}"></i>` : "") + sceneSvg(th);
+  drawDeco(th);
+  if (Music.on && Music.key !== THEME && Music.ctx) Music.play(THEME);
+}
+function drawDeco(th) {
+  const g = $("#deco"), cols = th.colors, n = 22;
+  let html = "";
+  if (th.deco === "lights" || th.deco === "bunting") {
+    const sags = 4, y = x => 8 + Math.abs(Math.sin(Math.PI * sags * x)) * 26;
+    let d = "M0 " + y(0); for (let i = 1; i <= 100; i++) d += " L" + i + " " + F(y(i / 100));
+    html = `<svg viewBox="0 0 100 66" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${th.scheme === "light" ? "#3f5f50" : "#2d3b33"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    html += Array.from({ length: n }, (_, i) => {
+      const x = (i + .5) / n, yy = y(x), slope = y(x + .005) - y(x - .005);
+      return th.deco === "lights"
+        ? `<i class="bulb" style="left:${F(x * 100)}%;top:${F(yy + 3)}px;--c:${cols[i % cols.length]};--d:${(i % 5) * .45}s"></i>`
+        : `<i class="flag" style="left:${F(x * 100)}%;top:${F(yy - 1)}px;--c:${cols[i % cols.length]};--r:${F(slope * 4)}deg"></i>`;
+    }).join("");
+  } else if (th.deco === "lanterns") {
+    const m = 9;
+    html = Array.from({ length: m }, (_, i) => `<div class="lant" style="left:${F((i + .5) / m * 100)}%;--h:${[6, 18, 10, 22, 4, 16, 8, 20, 12][i]}px;--d:${(i % 4) * .6}s"><i></i>${shapeSvg("lantern", [cols[i % 6], cols[(i + 2) % 6], cols[(i + 4) % 6]]).replace("<svg", '<svg width="34" height="34"')}</div>`).join("");
+  }
+  g.innerHTML = html;
+  $("#fx").innerHTML = th.fx ? Array.from({ length: 34 }, () => { const r = Math.random; return `<b style="left:${F(r() * 100)}%;--s:${F(3 + r() * 5)}px;--t:${F(9 + r() * 10)}s;--d:-${F(r() * 18)}s;--x:${Math.round(r() * 60 - 30)}px;opacity:${(.35 + r() * .5).toFixed(2)}"></b>`; }).join("") : "";
+}
+
+/* ================= الموسيقى (بتتعزف على الجهاز، ألحان تراثية وألحان أصلية) ================= */
+const SONGS = {
+  jingle: { tempo: 150, inst: "bell", perc: "S.S.S.S.", notes: "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4 R:2" },
+  wewish: { tempo: 170, inst: "box", perc: "", notes: "G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:2 R:2" },
+  deck: { tempo: 128, inst: "marimba", perc: "", notes: "G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 R:2" },
+  hijaz: { tempo: 104, inst: "pluck", perc: "D.T.T.D.T.", notes: "D5:.5 Eb5:.5 F#5:1 G5:.5 F#5:.5 Eb5:1 D5:.5 Eb5:.5 F#5:.5 G5:.5 A5:2 Bb5:.5 A5:.5 G5:.5 F#5:.5 G5:1 F#5:.5 Eb5:.5 D5:3 R:1 A4:.5 D5:.5 Eb5:.5 D5:.5 F#5:1 Eb5:1 D5:.5 C5:.5 Bb4:.5 C5:.5 D5:2 G5:.5 F#5:.5 Eb5:.5 F#5:.5 G5:.5 A5:.5 G5:.5 F#5:.5 Eb5:1 D5:3" },
+  party: { tempo: 132, inst: "chip", perc: "D.TSD.TS", notes: "C5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1 F5:.5 A5:.5 C6:.5 A5:.5 G5:2 E5:.5 G5:.5 C6:.5 G5:.5 F5:.5 E5:.5 D5:1 C5:.5 D5:.5 E5:.5 G5:.5 C5:2 C5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1 F5:.5 A5:.5 C6:.5 D6:.5 C6:2 B5:.5 G5:.5 A5:.5 B5:.5 C6:1 G5:1 E5:.5 D5:.5 E5:.5 D5:.5 C5:2" }
+};
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const parse = s => s.split(/\s+/).map(x => { const [n, b] = x.split(":"); const m = n.match(/^([A-G])(#|b)?(\d)$/); return { b: +b, f: m ? 440 * 2 ** ((12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) - 69) / 12) : 0 }; });
+const INST = {
+  bell: { w: ["sine", "triangle"], m: [1, 2], g: [.6, .22], dec: 1.3 },
+  box: { w: ["sine", "sine"], m: [2, 4], g: [.55, .12], dec: .9 },
+  marimba: { w: ["sine", "sine"], m: [1, 4], g: [.75, .08], dec: .5 },
+  pluck: { w: ["sawtooth", "triangle"], m: [1, 2], g: [.22, .22], dec: .55, lp: 1700 },
+  chip: { w: ["square", "triangle"], m: [1, .5], g: [.11, .35], dec: .3, lp: 2800 }
+};
+const Music = {
+  ctx: null, master: null, timer: null, key: null, noise: null,
+  get on() { return !!this.timer; },
+  ensure() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      const c = this.ctx = new C();
+      this.master = c.createGain(); this.master.gain.value = .15;
+      const dl = c.createDelay(); dl.delayTime.value = .27; const fb = c.createGain(); fb.gain.value = .2;
+      this.master.connect(c.destination); this.master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(c.destination);
+      const buf = c.createBuffer(1, c.sampleRate * .3, c.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      this.noise = buf;
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return true;
+  },
+  voice(p, f, t) {
+    const c = this.ctx, g = c.createGain(); g.connect(this.master);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + p.dec);
+    let out = g;
+    if (p.lp) { const fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = p.lp; fl.connect(g); out = fl; }
+    p.w.forEach((w, i) => { const o = c.createOscillator(), og = c.createGain(); o.type = w; o.frequency.value = f * p.m[i]; og.gain.value = p.g[i]; o.connect(og); og.connect(out); o.start(t); o.stop(t + p.dec + .05); });
+  },
+  drum(k, t) {
+    const c = this.ctx, g = c.createGain(); g.connect(this.master);
+    if (k === "D") {
+      const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .2);
+      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); o.start(t); o.stop(t + .3);
+    } else {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = this.noise; f.type = "highpass"; f.frequency.value = k === "T" ? 2200 : 6500;
+      const v = k === "T" ? .32 : .12, d = k === "T" ? .09 : .05;
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); s.start(t); s.stop(t + d + .02);
+    }
+  },
+  play(key) {
+    if (!this.ensure()) return;
+    this.stop(true);
+    const s = SONGS[THEMES[key].song], spb = 60 / s.tempo, notes = parse(s.notes), p = INST[s.inst];
+    this.key = key;
+    let i = 0, nt = this.ctx.currentTime + .12, pi = 0, pt = nt;
+    const tick = () => {
+      const lim = this.ctx.currentTime + .4;
+      while (nt < lim) { const n = notes[i]; if (n.f) this.voice(p, n.f, nt); nt += n.b * spb; i = (i + 1) % notes.length; }
+      if (s.perc) while (pt < lim) { const k = s.perc[pi % s.perc.length]; if (k !== ".") this.drum(k, pt); pt += spb / 2; pi++; }
+    };
+    tick(); this.timer = setInterval(tick, 90);
+    musUi();
+  },
+  stop(quiet) { clearInterval(this.timer); this.timer = null; this.key = null; if (!quiet) musUi(); }
+};
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5A2.5 2.5 0 1 1 7 15V5l11-2v11.5A2.5 2.5 0 1 1 16 12V6.4L9 7.7z"/></svg>';
+const ICON_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+let musAllowed = false;
+function musUi() {
+  const b = $("#musBtn");
+  b.hidden = !musAllowed;
+  b.innerHTML = Music.on ? ICON_ON : ICON_OFF;
+  b.classList.toggle("on", Music.on);
+  b.setAttribute("aria-label", t("music"));
+  document.querySelectorAll(".thl").forEach(x => x.classList.toggle("on", Music.on && Music.key === x.dataset.song));
+}
+$("#musBtn").onclick = () => { if (Music.on) { Music.stop(); ls.set("ss-mute", true); } else { ls.del("ss-mute"); Music.play(THEME); } };
+
+/* ================= عام ================= */
+let tt;
+function toast(m, bad) { toastEl.textContent = m; toastEl.className = "toast" + (bad ? " bad" : ""); toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 3200); }
+function setLang(l, save) {
+  LANG = l; if (save) ls.set("ss-lang", l);
+  document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  $("#homeLink").innerHTML = t("brand");
+  $("#lngBtn").textContent = t("lang"); $("#lngBtn").setAttribute("aria-label", t("langName"));
+  $("#foot").textContent = t("dev");
+  $("#demoTag").textContent = t("demo"); $("#demoTag").hidden = !DEMO;
+  musUi();
+}
+$("#lngBtn").onclick = () => { setLang(LANG === "ar" ? "en" : "ar", true); route.redraw ? route.redraw() : route(); };
+
+/* ================= التشفير والقرعة ================= */
 const te = new TextEncoder(), td = new TextDecoder();
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const rint = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const b64e = b => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64d = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
 const newId = () => b64e(rnd(15));
@@ -259,28 +558,58 @@ async function seal(key, gid, i, text) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(gid + ":" + i) }, key, te.encode(text)));
   return { iv: b64e(iv), ct: b64e(ct) };
 }
-async function unseal(key, gid, i, s) {
-  return td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(s.iv), additionalData: te.encode(gid + ":" + i) }, key, b64d(s.ct)));
+const unseal = async (key, gid, i, s) => { const v = td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(s.iv), additionalData: te.encode(gid + ":" + i) }, key, b64d(s.ct))); if (v[0] === "[") try { return JSON.parse(v); } catch {} return [v]; };
+const pinHash = async (gid, i, code) => b64e(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode("ss-pin:" + gid + ":" + i + ":" + code))));
+// توزيع عشوائي: محدش لنفسه، وفي كل جولة كل واحد بياخد شخص مختلف (سحب متعدد = كذا جولة)
+function perm(allow) {
+  const n = allow.length, order = shuffle([...Array(n).keys()]).sort((x, y) => allow[x].length - allow[y].length);
+  const to = Array(n).fill(-1), used = Array(n).fill(false); let steps = 0;
+  const go = k => {
+    if (k === n) return true;
+    if (++steps > 200000) return false;
+    const g = order[k];
+    for (const r of shuffle(allow[g].slice())) if (!used[r]) { used[r] = true; to[g] = r; if (go(k + 1)) return true; used[r] = false; }
+    return false;
+  };
+  return go(0) ? to : null;
 }
-// دايرة واحدة عشوائية: كل واحد بيجيب للي بعده، فمستحيل حد يطلع لنفسه
-function cycle(n) {
-  const p = [...Array(n).keys()];
-  for (let i = n - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
-  const to = Array(n); p.forEach((g, k) => to[g] = p[(k + 1) % n]); return to;
+function solve(n, per, pairs, fixed) {
+  const ban = Array.from({ length: n }, () => new Set()), fx = Array.from({ length: n }, () => []);
+  for (const [a, b] of pairs) { ban[a].add(b); ban[b].add(a); }
+  for (const [a, b] of fixed) { if (a === b || ban[a].has(b) || fx[a].includes(b)) return null; fx[a].push(b); }
+  if (fx.some(f => f.length > per) || per > n - 1) return null;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const got = Array.from({ length: n }, () => []);
+    let ok = true;
+    for (let round = 0; round < per && ok; round++) {
+      const allow = Array.from({ length: n }, (_, g) => {
+        if (fx[g][round] !== undefined) return got[g].includes(fx[g][round]) ? [] : [fx[g][round]];
+        return [...Array(n).keys()].filter(r => r !== g && !ban[g].has(r) && !got[g].includes(r) && !fx[g].includes(r));
+      });
+      const to = perm(allow);
+      if (!to) ok = false; else to.forEach((r, g) => got[g].push(r));
+    }
+    if (ok) return got.map(l => shuffle(l));
+  }
+  return null;
 }
+// ترتيب وشكل ثابت لكل قرعة
+const hashStr = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; };
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
 
-/* ---------- backends ---------- */
+/* ================= قاعدة البيانات ================= */
 const mock = {
   subs: new Set(),
-  all() { return ls.get("ss-demo-db", {}); },
-  save(d) { ls.set("ss-demo-db", d); this.subs.forEach(f => f()); },
+  mem: null,
+  all() { return ls.get("ss-demo-db", null) || this.mem || {}; },
+  save(d) { this.mem = d; ls.set("ss-demo-db", d); this.subs.forEach(f => f()); },
   async create(gid, game, slots) { const d = this.all(); d[gid] = { game, slots }; this.save(d); },
   watch(gid, cb) {
-    const f = () => { const g = this.all()[gid]; cb(g ? g.game : null, g ? g.slots : []); };
+    const f = () => { const g = this.all()[gid]; cb(g ? g.game : null, g ? g.slots.map(s => ({ ...s })) : []); };
     this.subs.add(f); addEventListener("storage", f); setTimeout(f, 120);
     return () => { this.subs.delete(f); removeEventListener("storage", f); };
   },
-  async claim(gid, i) { const d = this.all(), s = d[gid]?.slots[i]; if (!s) throw new Error("missing"); if (s.claimed) return null; const copy = { ...s }; s.claimed = true; this.save(d); return copy; }
+  async claim(gid, i, extra) { const d = this.all(), s = d[gid]?.slots[i]; if (!s) throw new Error("missing"); if (s.claimed) return null; const copy = { ...s }; Object.assign(s, { claimed: true }, extra); this.save(d); return copy; }
 };
 async function fire(cfg) {
   const V = "10.12.2";
@@ -301,14 +630,14 @@ async function fire(cfg) {
       const u2 = F.onSnapshot(F.collection(db, "games", gid, "slots"), q => { slots = q.docs.map(d => d.data()).sort((a, b) => a.i - b.i); emit(); }, e => cb(null, [], e));
       return () => { u1(); u2(); };
     },
-    claim(gid, i) {
+    claim(gid, i, extra) {
       const ref = F.doc(db, "games", gid, "slots", String(i));
-      return F.runTransaction(db, async t => {
-        const s = await t.get(ref);
+      return F.runTransaction(db, async tr => {
+        const s = await tr.get(ref);
         if (!s.exists()) throw new Error("missing");
         const d = s.data();
         if (d.claimed) return null;
-        t.update(ref, { claimed: true, claimedAt: F.serverTimestamp() });
+        tr.update(ref, { claimed: true, claimedAt: F.serverTimestamp(), ...extra });
         return d;
       });
     }
@@ -317,208 +646,296 @@ async function fire(cfg) {
 let dbp;
 const getDb = () => dbp ||= (DEMO ? Promise.resolve(mock) : fire(CFG.firebase));
 
-async function createGame(info, names) {
-  const db = await getDb();
-  const gid = newId(), raw = rnd(16), key = await aesKey(raw), to = cycle(names.length);
-  const slots = await Promise.all(names.map(async (name, i) => ({ i, name, claimed: false, ...(await seal(key, gid, i, names[to[i]])) })));
-  await db.create(gid, { title: info.title, budget: info.budget, date: info.date, count: names.length }, slots);
-  return { gid, k: b64e(raw) };
-}
 const linkFor = g => location.href.split("#")[0] + "#" + g.gid + "." + g.k;
-const fmtDate = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }); };
-const infoTags = g => [g.budget && `<span>الميزانية: <b>${esc(g.budget)}</b></span>`, g.date && `<span>التبادل: <b>${esc(fmtDate(g.date))}</b></span>`].filter(Boolean).join("");
-const waLink = (title, url) => "https://wa.me/?text=" + encodeURIComponent(`🎁 قرعة سيكرت سانتا — ${title}\nادخل اختار اسمك وشوف هتجيب هدية لمين (هتشوفه مرة واحدة بس):\n${url}`);
+const fmtDate = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { weekday: "long", day: "numeric", month: "long" }); };
+const infoTags = g => [g.budget && `<span>${t("budgetTag", { v: esc(g.budget) })}</span>`, g.date && `<span>${t("dateTag", { v: esc(fmtDate(g.date)) })}</span>`].filter(Boolean).join("");
+const waLink = (title, url) => "https://wa.me/?text=" + encodeURIComponent(t("waText", { t: title, u: url }));
+async function copy(txt) {
+  try { await navigator.clipboard.writeText(txt); toast(t("copied")); }
+  catch { const i = $("#lnk"); if (i) i.select(); toast(t("copyFail")); }
+}
 
-/* ---------- home ---------- */
-let unsub = null;
+/* ================= صفحة المنظّم ================= */
+let unsub = null, draft = null;
+const freshDraft = () => ({ title: "", names: [], theme: "pine", budget: "", date: "", mode: "once", music: true, multi: false, pairs: [], fixed: [] });
 function home() {
-  const draft = ls.get("ss-draft", { title: FAM, budget: "", date: "", names: [] });
-  if (FAM && !draft.title) draft.title = FAM;
+  draft = Object.assign(freshDraft(), ls.get("ss-draft2", {}));
+  applyTheme(draft.theme);
+  musAllowed = true; musUi();
+  const d = draft, th = THEMES[THEME];
+  const themeCards = x => Object.entries(THEMES).filter(([, v]) => v.xmas === x).map(([k, v]) => `<div class="thc${k === d.theme ? " on" : ""}" style="--tb:linear-gradient(160deg,${v.v.sky1},${v.v.sky2});--ti:${v.v.ink}">
+      <button type="button" class="thp" data-th="${k}" aria-pressed="${k === d.theme}"><span class="mini">${v.shapes.slice(0, 3).map((s, i) => shapeSvg(s, [v.colors[i], v.colors[(i + 2) % 6], v.colors[(i + 4) % 6]])).join("")}</span>${esc(v.name[LANG])}</button>
+      <button type="button" class="thl" data-song="${k}" aria-label="${t("listen")}">${ICON_NOTE}</button></div>`).join("");
   app.innerHTML = `
   <section class="wrap hero">
-    <div>
-      <h1>سيكرت سانتا${FAM ? `<span class="fam">${esc(FAM)}</span>` : ""}</h1>
-      <p>اكتب أسامي اللي داخلين، ابعت اللينك على الجروب، وكل واحد يدخل يدوس على اسمه ويشوف هيجيب هدية لمين. القرعة متشفرة، فمحدش يعرف مين طلع لمين، ولا حتى إنت كمنظّم.</p>
-      <ul class="pts"><li><b>لحد ٢٠</b> شخص</li><li>كل واحد يسحب <b>مرة واحدة</b></li><li>محدش يطلع <b>لنفسه</b></li></ul>
-    </div>
-    <div class="art">${gift(true)}</div>
+    <div><h1>${t("brandTxt")}</h1><p>${t("heroSub")}</p>
+      <details class="how"><summary>${t("how")}</summary><ol><li>${t("how1")}</li><li>${t("how2")}</li><li>${t("how3")}</li></ol></details></div>
+    <div class="art">${giftBig(th, true)}</div>
   </section>
   <section class="wrap cols">
     <form class="card" id="f" novalidate>
-      <h2>جهّز القرعة</h2>
-      <p class="sub">إنت لو داخل اللعبة اكتب اسمك مع الباقي، وبعدين اسحب من اللينك زيهم بالظبط.</p>
-      <label for="title">اسم اللعبة</label>
-      <input id="title" maxlength="60" placeholder="مثلاً: كريسماس ٢٠٢٦" value="${esc(draft.title)}">
-      <div class="row">
-        <div><label for="budget">الميزانية</label><input id="budget" maxlength="40" placeholder="مثلاً: ٥٠٠ جنيه" value="${esc(draft.budget)}"></div>
-        <div><label for="date">ميعاد تبادل الهدايا</label><input id="date" type="date" value="${esc(draft.date)}"></div>
-      </div>
-      <label for="nameIn">المشاركين</label>
-      <div class="add"><input id="nameIn" maxlength="24" placeholder="اكتب اسم واضغط ضيف" enterkeyhint="done" autocomplete="off"><button type="button" class="btn alt" id="addBtn">ضيف</button></div>
+      <h2>${t("newDraw")}</h2>
+      <label for="title">${t("title")}</label>
+      <input id="title" maxlength="60" placeholder="${t("titlePh")}" value="${esc(d.title)}">
+      <label for="nameIn">${t("people")}</label>
+      <div class="add"><input id="nameIn" maxlength="24" enterkeyhint="done" autocomplete="off"><button type="button" class="btn" id="addBtn">${t("add")}</button></div>
       <div class="chips" id="chips"></div>
-      <div class="count"><span id="cnt"></span><span>من ٣ لـ ٢٠</span></div>
-      <div class="meter"><b id="bar"></b></div>
-      <div class="err" id="err"></div>
-      <button class="btn big" id="go">اعمل القرعة وطلّع اللينك</button>
+      <div class="count" id="cnt"></div>
+      <span class="lbl">${t("design")}</span>
+      <div class="grp">${t("xmas")}</div><div class="ths">${themeCards(1)}</div>
+      <div class="grp">${t("other")}</div><div class="ths">${themeCards(0)}</div>
+      <details class="set" id="set"${ls.get("ss-set-open", false) ? " open" : ""}>
+        <summary>${ICON_GEAR}${t("settings")}</summary>
+        <div class="row">
+          <div><label for="budget">${t("budget")}</label><input id="budget" maxlength="40" placeholder="${t("budgetPh")}" value="${esc(d.budget)}"></div>
+          <div><label for="date">${t("date")}</label><input id="date" type="date" value="${esc(d.date)}"></div>
+        </div>
+        <span class="lbl">${t("view")}</span>
+        <div class="seg" id="mode"><button type="button" data-m="once" class="${d.mode === "once" ? "on" : ""}">${t("viewOnce")}</button><button type="button" data-m="again" class="${d.mode === "again" ? "on" : ""}">${t("viewAgain")}</button></div>
+        <p class="hint" id="modeHint">${d.mode === "again" ? t("viewAgainHint") : ""}</p>
+        <label class="sw" for="music">${t("musicOn")}<input type="checkbox" id="music" role="switch"${d.music ? " checked" : ""}></label>
+        <div class="sub"><span class="lbl">${t("method")}</span>
+          <label class="sw" for="multi" style="margin-top:6px">${t("multiLbl")}<input type="checkbox" id="multi" role="switch"${d.multi ? " checked" : ""}></label>
+          <p class="hint">${t("multiHint")}</p>
+          <label>${t("pairsLbl")}</label><p class="hint">${t("pairsHint")}</p>
+          <div class="pick" data-kind="pairs"><select aria-label="1"></select><select aria-label="2"></select><button type="button" class="btn">${t("add")}</button></div>
+          <div class="prs" id="prs-pairs"></div>
+          <label>${t("fixedLbl")}</label><p class="hint">${t("fixedHint")}</p>
+          <div class="pick" data-kind="fixed"><select aria-label="1"></select><select aria-label="2"></select><button type="button" class="btn">${t("add")}</button></div>
+          <div class="prs" id="prs-fixed"></div>
+        </div>
+      </details>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn main big" id="go">${t("create")}</button>
     </form>
     <aside class="card games" id="games"></aside>
   </section>`;
-  const names = draft.names.slice(0, MAX);
-  const f = $("#f"), inp = $("#nameIn"), err = $("#err");
-  const save = () => ls.set("ss-draft", { title: $("#title").value, budget: $("#budget").value, date: $("#date").value, names });
-  const draw = () => {
-    $("#chips").innerHTML = names.length ? names.map((n, i) => `<span class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="شيل ${esc(n)}">×</button></span>`).join("") : `<span class="empty">لسه مفيش أسامي</span>`;
-    $("#cnt").textContent = `${num(names.length)} مشارك`;
-    $("#bar").style.width = (names.length / MAX * 100) + "%";
-    $("#go").disabled = names.length < MIN;
-    inp.disabled = $("#addBtn").disabled = names.length >= MAX;
-    inp.placeholder = names.length >= MAX ? "وصلت للحد الأقصى ٢٠" : "اكتب اسم واضغط ضيف";
-    save();
+  const inp = $("#nameIn"), err = $("#err");
+  const save = () => ls.set("ss-draft2", d);
+  const drawRules = () => {
+    for (const k of ["pairs", "fixed"]) {
+      d[k] = d[k].filter(([x, y]) => d.names.includes(x) && d.names.includes(y));
+      const opts = `<option value="">${t("choose")}</option>` + d.names.map(n => `<option>${esc(n)}</option>`).join("");
+      document.querySelectorAll(`.pick[data-kind=${k}] select`).forEach(el => el.innerHTML = opts);
+      const sym = k === "pairs" ? "⇄" : (LANG === "ar" ? "←" : "→");
+      $("#prs-" + k).innerHTML = d[k].map(([x, y], i) => `<span class="pr">${esc(x)} <i>${sym}</i> ${esc(y)}<button type="button" data-k="${k}" data-i="${i}" aria-label="${t("remove")}">×</button></span>`).join("");
+    }
+  };
+  const drawNames = () => {
+    $("#chips").innerHTML = d.names.length ? d.names.map((n, i) => `<span class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="${t("remove")} ${esc(n)}">×</button></span>`).join("") : `<span class="empty">${t("noNames")}</span>`;
+    $("#cnt").textContent = t("count", { n: num(d.names.length) });
+    inp.disabled = $("#addBtn").disabled = d.names.length >= MAX;
+    inp.placeholder = d.names.length >= MAX ? t("max") : t("namePh");
+    drawRules(); save();
   };
   const add = () => {
-    const v = inp.value.replace(/\s+/g, " ").trim();
-    err.textContent = "";
+    const v = inp.value.replace(/\s+/g, " ").trim(); err.textContent = "";
     if (!v) return;
-    if (names.some(n => n.toLowerCase() === v.toLowerCase())) { err.textContent = "الاسم ده موجود بالفعل. لو فيه اتنين بنفس الاسم ميّزهم (مثلاً: أحمد الكبير)."; return; }
-    if (names.length >= MAX) return;
-    names.push(v); inp.value = ""; draw(); inp.focus();
+    if (d.names.some(n => n.toLowerCase() === v.toLowerCase())) { err.textContent = t("errDup"); return; }
+    if (d.names.length >= MAX) return;
+    d.names.push(v); inp.value = ""; drawNames(); inp.focus();
   };
   $("#addBtn").onclick = add;
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); add(); } };
-  $("#chips").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { names.splice(+b.dataset.i, 1); draw(); } };
-  f.oninput = save;
-  f.onsubmit = async e => {
+  $("#chips").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { d.names.splice(+b.dataset.i, 1); drawNames(); } };
+  $("#title").oninput = e => { d.title = e.target.value; save(); };
+  $("#budget").oninput = e => { d.budget = e.target.value; save(); };
+  $("#date").oninput = e => { d.date = e.target.value; save(); };
+  $("#music").onchange = e => { d.music = e.target.checked; save(); };
+  $("#set").ontoggle = e => ls.set("ss-set-open", e.target.open);
+  $("#mode").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; d.mode = b.dataset.m; save(); $("#mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("#modeHint").textContent = d.mode === "again" ? t("viewAgainHint") : ""; };
+  $("#multi").onchange = e => { d.multi = e.target.checked; save(); };
+  document.querySelectorAll(".pick").forEach(pk => pk.querySelector(".btn").onclick = () => {
+    const [x, y] = [...pk.querySelectorAll("select")].map(el => el.value), k = pk.dataset.kind;
+    err.textContent = "";
+    if (!x || !y || x === y) { err.textContent = t("errPair"); return; }
+    if (d[k].some(([a, b]) => (a === x && b === y) || (k === "pairs" && a === y && b === x))) { err.textContent = t("exists"); return; }
+    d[k].push([x, y]); drawRules(); save();
+  });
+  $("#set").addEventListener("click", e => { const b = e.target.closest(".pr button"); if (!b) return; d[b.dataset.k].splice(+b.dataset.i, 1); drawRules(); save(); });
+  $("#f").addEventListener("click", e => {
+    const p = e.target.closest(".thp"), l = e.target.closest(".thl");
+    if (p) {
+      d.theme = p.dataset.th; save(); applyTheme(d.theme);
+      document.querySelectorAll(".thc").forEach(c => { const on = c.querySelector(".thp").dataset.th === d.theme; c.classList.toggle("on", on); c.querySelector(".thp").setAttribute("aria-pressed", on); });
+      $(".hero .art").innerHTML = giftBig(THEMES[THEME], true);
+    }
+    if (l) { if (Music.on && Music.key === l.dataset.song) Music.stop(); else { Music.play(l.dataset.song); } }
+  });
+  $("#f").onsubmit = async e => {
     e.preventDefault();
     if (inp.value.trim()) add();
-    if (names.length < MIN) { err.textContent = "محتاج ٣ أسامي على الأقل."; return; }
-    const title = $("#title").value.trim() || FAM || "سيكرت سانتا";
-    const go = $("#go"); go.disabled = true; go.innerHTML = `<span class="spin"></span> بنعمل القرعة…`;
+    err.textContent = "";
+    if (!d.title.trim()) { err.textContent = t("errTitle"); $("#title").focus(); return; }
+    if (d.names.length < MIN) { err.textContent = t("errMin"); return; }
+    const ix = n => d.names.indexOf(n);
+    const to = solve(d.names.length, 1, d.pairs.map(([a, b]) => [ix(a), ix(b)]), d.fixed.map(([a, b]) => [ix(a), ix(b)]));
+    if (!to) { err.textContent = t("errRules"); $("#set").open = true; return; }
+    const go = $("#go"); go.disabled = true; go.innerHTML = `<span class="spin"></span> ${t("creating")}`;
     try {
-      const g = await createGame({ title, budget: $("#budget").value.trim(), date: $("#date").value }, names);
+      const db = await getDb();
+      const gid = newId(), raw = rnd(16), key = await aesKey(raw);
+      const slots = await Promise.all(d.names.map(async (name, i) => ({ i, name, claimed: false, ...(await seal(key, gid, i, JSON.stringify(to[i].map(r => d.names[r])))) })));
+      const title = d.title.trim();
+      await db.create(gid, { title, budget: d.budget.trim(), date: d.date, count: d.names.length, theme: d.theme, lang: LANG, music: !!d.music, mode: d.mode, extra: { multi: !!d.multi } }, slots);
+      const g = { gid, k: b64e(raw) };
       const games = ls.get("ss-games", []);
-      games.unshift({ ...g, title, n: names.length, at: Date.now() });
+      games.unshift({ ...g, title, n: d.names.length, at: Date.now(), theme: d.theme });
       ls.set("ss-games", games.slice(0, 20));
-      ls.del("ss-draft");
+      draft = freshDraft(); Object.assign(draft, { theme: d.theme, mode: d.mode, music: d.music, multi: d.multi }); ls.set("ss-draft2", draft);
       done(g, title);
     } catch (x) {
-      console.error(x);
-      err.textContent = "حصلت مشكلة وإحنا بنحفظ القرعة. اتأكد من النت ومن إعداد Firebase وجرب تاني.";
-      go.disabled = false; go.textContent = "اعمل القرعة وطلّع اللينك";
+      console.error(x); err.textContent = t("errSave");
+      go.disabled = false; go.textContent = t("create");
     }
   };
-  draw();
+  drawNames();
   gamesList();
 }
 function done(g, title) {
   const url = linkFor(g);
   $("#f").outerHTML = `<div class="card" id="f">
-    <h2>القرعة جاهزة</h2>
-    <p class="sub">ابعت اللينك ده على الجروب. كل واحد يفتحه ويدوس على اسمه.</p>
-    <div class="link"><input id="lnk" readonly value="${esc(url)}" aria-label="لينك السحب"><button class="btn alt" id="cp" type="button">انسخ</button></div>
-    <div class="acts"><a class="btn wa" href="${esc(waLink(title, url))}" target="_blank" rel="noopener">ابعت على واتساب</a><a class="btn" href="#${esc(g.gid + "." + g.k)}">افتح صفحة السحب</a></div>
-    <div class="note">مفيش أي صفحة بتعرض النتايج، ولا عندك إنت. لو حد داس على اسم غلط، اعمل قرعة جديدة وابعت اللينك الجديد.</div>
-    <button class="btn ghost big" id="again" type="button">اعمل قرعة جديدة</button>
-  </div>`;
+    <h2>${t("ready")}</h2><p class="hint">${t("readySub")}</p>
+    <div class="lnk"><input id="lnk" readonly value="${esc(url)}" aria-label="link"><button class="btn" id="cp" type="button">${t("copy")}</button></div>
+    <div class="acts"><a class="btn wa" href="${esc(waLink(title, url))}" target="_blank" rel="noopener">${t("wa")}</a><a class="btn main" href="#${esc(g.gid + "." + g.k)}">${t("open")}</a></div>
+    <button class="btn ghost big" id="again" type="button">${t("newDraw")}</button></div>`;
   $("#cp").onclick = () => copy(url);
   $("#again").onclick = () => home();
   gamesList();
 }
-async function copy(t) {
-  try { await navigator.clipboard.writeText(t); toast("اتنسخ اللينك"); }
-  catch { const i = $("#lnk"); if (i) { i.select(); } toast("اضغط مطوّل على اللينك وانسخه"); }
-}
 function gamesList() {
   const el = $("#games"); if (!el) return;
   const games = ls.get("ss-games", []);
-  el.innerHTML = `<h3>القرعات اللي عملتها</h3>` + (games.length
-    ? `<ul>${games.map((g, i) => `<li><strong>${esc(g.title)}</strong><span class="empty">${num(g.n)} مشارك · ${esc(new Date(g.at).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }))}</span>
-      <div class="mini"><a class="btn alt" href="#${esc(g.gid + "." + g.k)}">تابع السحب</a><a class="btn wa" href="${esc(waLink(g.title, linkFor(g)))}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" data-cp="${i}" type="button">انسخ اللينك</button></div></li>`).join("")}</ul>`
-    : `<p class="empty">أول ما تعمل قرعة هتلاقيها هنا، وتقدر تتابع مين سحب ومين لسه، من غير ما تعرف مين طلع لمين.</p>`);
+  if (!games.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<h3>${t("mine")}</h3><ul>${games.map((g, i) => `<li><strong><i style="background:${(THEMES[g.theme] || THEMES.pine).v.bg}"></i>${esc(g.title)}</strong><span class="empty">${t("people_n", { n: num(g.n) })} · ${esc(new Date(g.at).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" }))}</span>
+    <div class="mini"><a class="btn" href="#${esc(g.gid + "." + g.k)}">${t("follow")}</a><a class="btn wa" href="${esc(waLink(g.title, linkFor(g)))}" target="_blank" rel="noopener">${t("wa")}</a><button class="btn ghost" data-cp="${i}" type="button">${t("copy")}</button></div></li>`).join("")}</ul>`;
   el.onclick = e => { const b = e.target.closest("[data-cp]"); if (b) copy(linkFor(games[+b.dataset.cp])); };
 }
 
-/* ---------- draw page ---------- */
-function msg(h, p, btn = true) {
-  app.innerHTML = `<div class="wrap msg"><h2>${h}</h2><p>${p}</p>${btn ? `<a class="btn" href="#">الصفحة الرئيسية</a>` : ""}</div>`;
-}
+/* ================= صفحة السحب ================= */
+function msg(h, p) { app.innerHTML = `<div class="wrap msg"><h2>${h}</h2><p>${p}</p><a class="btn main" href="#">${t("home")}</a></div>`; }
 async function drawPage(gid, k) {
+  musAllowed = false; musUi();
   let key;
-  try { key = await aesKey(b64d(k)); if (b64d(k).length !== 16) throw 0; } catch { msg("اللينك ده مش مظبوط", "اتأكد إنك نسخت اللينك كامل من الجروب."); return; }
-  app.innerHTML = `<p class="msg"><span class="spin"></span><br>بنجيب الأسامي…</p>`;
+  try { const raw = b64d(k); if (raw.length !== 16) throw 0; key = await aesKey(raw); } catch { msg(t("badLink"), t("badLinkSub")); return; }
+  app.innerHTML = `<p class="msg"><span class="spin"></span><br>${t("loading")}</p>`;
   let db;
-  try { db = await getDb(); } catch (x) { console.error(x); msg("مش قادرين نوصل للسيرفر", "اتأكد من النت وجرب تاني."); return; }
-  const lockKey = "ss-drew-" + gid;
-  let slots = [], game = null, busy = false, first = true;
-  const timer = setTimeout(() => { if (first) msg("الموضوع مطوّل", "النت ممكن يكون بطيء. اقفل الصفحة وافتحها تاني."); }, 12000);
+  try { db = await getDb(); } catch (x) { console.error(x); msg(t("netErr"), t("netErrSub")); return; }
+  const lockKey = "ss-mine-" + gid, resKey = "ss-res2-" + gid;
+  const mineList = () => ls.get(lockKey, []), addMine = n => { const l = mineList(); if (!l.includes(n)) l.push(n); ls.set(lockKey, l); };
+  const saveRes = (i, target) => { const m = ls.get(resKey, {}); m[i] = target; ls.set(resKey, m); };
+  let slots = [], game = null, busy = false, first = true, langSet = false, musicHooked = false;
+  const timer = setTimeout(() => { if (first) msg(t("slow"), t("slowSub")); }, 12000);
+  const again = () => game.mode === "again", multi = () => !!game.extra?.multi;
   const render = () => {
-    const lock = ls.get(lockKey, null);
+    const th = THEMES[THEME];
+    const mineL = mineList(), locked = !multi() && mineL.length > 0;
     const drawn = slots.filter(s => s.claimed).length, n = slots.length;
+    const r = seeded(hashStr(gid));
+    const order = slots.map(s => ({ s, o: r() })).sort((a, b) => a.o - b.o).map(x => x.s);
+    const items = order.map(s => {
+      const rr = seeded(hashStr(gid + ":" + s.i)), shape = th.shapes[Math.floor(rr() * th.shapes.length)];
+      const pal = th.colors.map(c => ({ c, o: rr() })).sort((a, b) => a.o - b.o).map(x => x.c);
+      if (/^#ff[ef]/i.test(pal[0])) pal.push(pal.shift());
+      const mine = mineL.includes(s.name), canAgain = s.claimed && again() && (mine || !locked);
+      const dis = s.claimed ? !canAgain : locked;
+      return `<button class="it${s.claimed ? " dim" : ""}${mine ? " mine" : ""}" data-i="${s.i}" style="--r:${F(rr() * 24 - 12)}deg;--y:${Math.round(rr() * 34)}px;--x:${Math.round(rr() * 24 - 12)}px;--s:${F(.84 + rr() * .32)}" ${dis ? "disabled" : ""}>${shapeSvg(shape, pal.slice(0, 3))}<span class="lb" dir="auto">${esc(s.name)}</span><span class="st">${s.claimed ? (canAgain ? t("seeAgain") : t("drew")) : ""}</span></button>`;
+    }).join("");
     app.innerHTML = `
     <section class="wrap top">
-      ${FAM ? `<span class="fam lz">${esc(FAM)}</span>` : ""}
-      <h1>${esc(game.title)}</h1>
-      <div class="tags">${infoTags(game)}</div>
-      <div class="prog"><div class="count" style="color:#cfe0d7"><span>سحبوا ${num(drawn)} من ${num(n)}</span><span>${drawn === n ? "خلصنا" : "باقي " + num(n - drawn)}</span></div><div class="meter"><b style="width:${n ? drawn / n * 100 : 0}%"></b></div></div>
+      <h1 dir="auto">${esc(game.title)}</h1>
+      ${infoTags(game) ? `<div class="tags">${infoTags(game)}</div>` : ""}
+      <div class="prog"><span>${t("drewOf", { a: num(drawn), b: num(n) })}</span><div class="meter"><b style="width:${n ? drawn / n * 100 : 0}%"></b></div></div>
     </section>
     <section class="wrap">
-      ${drawn === n ? `<div class="done">كل الناس سحبت. يلا نجهز الهدايا${game.date ? " ونتقابل " + esc(fmtDate(game.date)) : ""}!</div>` : ""}
-      ${lock && drawn < n ? `<div class="lock">إنت سحبت من الموبايل ده باسم <b>${esc(lock)}</b>.<br><button type="button" id="unlock">حد تاني هيسحب من نفس الموبايل؟</button></div>` : ""}
-      ${drawn < n && !lock ? `<h2 class="ask">إنت مين؟ دوس على اسمك</h2><p class="hint">النتيجة هتظهرلك مرة واحدة بس، وبعدها الاسم بيقفل.</p>` : ""}
-      <div class="tree">${slots.map(s => `<button class="bb${lock === s.name ? " mine" : ""}" data-i="${s.i}" ${s.claimed || lock ? "disabled" : ""} aria-label="${esc(s.name)}${s.claimed ? "، سحب خلاص" : ""}"><span class="str"></span><span class="cap"></span><span class="ball"><span class="nm${s.name.length > 9 ? " s" : ""}">${esc(s.name)}</span></span><span class="st">${s.claimed ? "✓ سحب" : ""}</span></button>`).join("")}</div>
+      ${drawn === n ? `<div class="done">${t("allDone")}</div>` : ""}
+      ${locked && drawn < n ? `<div class="box">${t("lockMsg", { n: esc(mineL[0]) })}</div>` : ""}
+      ${multi() && mineL.length && drawn < n ? `<div class="box">${t("drewFor", { n: esc(mineL.join("، ")) })}<br>${t("drawMore")}</div>` : ""}
+      ${drawn < n && !locked ? `<h2 class="ask">${t("pick")}</h2>` : ""}
+      <div class="field">${items}</div>
     </section>`;
-    $(".tree").onclick = e => { const b = e.target.closest(".bb:not(:disabled)"); if (b) confirmPick(slots.find(s => s.i === +b.dataset.i)); };
-    const u = $("#unlock"); if (u) u.onclick = () => { ls.del(lockKey); render(); };
+    $(".field").onclick = e => {
+      const b = e.target.closest(".it:not(:disabled)"); if (!b || busy) return;
+      const s = slots.find(x => x.i === +b.dataset.i);
+      s.claimed ? review(s) : confirmPick(s);
+    };
   };
-  const confirmPick = s => {
-    if (!s || busy) return;
+  const sheet = (title, body, onYes) => {
     ov.hidden = false;
-    ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qh"><h2 id="qh">إنت ${esc(s.name)}؟</h2><p>هتشوف الاسم اللي طلعلك <b>مرة واحدة بس</b>. جهّز نفسك تحفظه أو تاخد سكرين شوت.</p>
-      <div class="acts"><button class="btn big" id="yes">أيوه، افتح هديتي</button><button class="btn ghost" id="no">لأ، رجوع</button></div></div>`;
+    ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qh"><h2 id="qh">${title}</h2>${body}<div class="err" id="serr"></div>
+      <div class="acts"><button class="btn main big" id="yes">${t("yes")}</button><button class="btn ghost" id="no">${t("back")}</button></div></div>`;
     $("#no").onclick = closeOv;
-    $("#yes").focus();
+    const pin = $(".pin"); (pin || $("#yes")).focus();
+    if (pin) pin.onkeydown = e => { if (e.key === "Enter") $("#yes").click(); };
     $("#yes").onclick = async () => {
-      busy = true; $("#yes").disabled = true; $("#yes").innerHTML = `<span class="spin"></span>`;
-      try {
-        const d = await db.claim(gid, s.i);
-        if (!d) { closeOv(); toast("الاسم ده حد سحبه قبلك"); return; }
-        const target = await unseal(key, gid, s.i, d);
-        ls.set(lockKey, s.name);
-        reveal(s.name, target, game);
-      } catch (x) { console.error(x); closeOv(); toast("حصلت مشكلة، جرب تاني"); }
+      if (busy) return;
+      busy = true; const y = $("#yes"); y.disabled = true; y.innerHTML = `<span class="spin"></span>`;
+      try { await onYes(); }
+      catch (x) { if (!x?.ui) console.error(x); if (x?.ui) { $("#serr").textContent = x.ui; y.disabled = false; y.textContent = t("yes"); } else { closeOv(); toast(t("oops"), true); } }
       finally { busy = false; }
     };
   };
-  route.redraw = () => { if (game) render(); };
+  const pinInput = `<input class="pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">`;
+  const readPin = () => { const v = ($("#pin")?.value || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)); if (!/^\d{4}$/.test(v)) throw { ui: t("code4") }; return v; };
+  const confirmPick = s => sheet(t("youAre", { n: esc(s.name) }), `<p>${again() ? t("codeNote") : t("onceNote")}</p>${again() ? pinInput : ""}`, async () => {
+    const extra = {};
+    let code;
+    if (again()) { code = readPin(); extra.pin = await pinHash(gid, s.i, code); }
+    const d = await db.claim(gid, s.i, extra);
+    if (!d) { closeOv(); toast(t("taken"), true); return; }
+    const target = await unseal(key, gid, s.i, d);
+    addMine(s.name);
+    if (again()) saveRes(s.i, target);
+    reveal(s.name, target);
+  });
+  const review = s => {
+    const saved = ls.get(resKey, {})[s.i];
+    if (saved) { reveal(s.name, saved); return; }
+    sheet(t("youAre", { n: esc(s.name) }), `<p>${t("codeAsk")}</p>${pinInput}`, async () => {
+      const code = readPin();
+      if (!s.pin || await pinHash(gid, s.i, code) !== s.pin) throw { ui: t("codeBad") };
+      const target = await unseal(key, gid, s.i, s);
+      addMine(s.name); saveRes(s.i, target);
+      reveal(s.name, target);
+    });
+  };
+  const reveal = (name, target) => {
+    if (!Array.isArray(target)) target = [target];
+    ov.hidden = false;
+    ov.innerHTML = `<div class="rv" role="dialog" aria-modal="true"><div class="gb">${giftBig(THEMES[THEME])}</div>
+      <div class="tagc"><small>${t(target.length > 1 ? "giftsFor" : "giftFor", { n: esc(name) })}</small>${target.map(x => `<strong>${esc(x)}</strong>`).join("")}${infoTags(game) ? `<div class="tags">${infoTags(game)}</div>` : ""}
+      <p>${again() ? t("againWarn") : t("onceWarn")}</p><button class="btn main big" id="ok">${t("gotIt")}</button></div></div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => $(".rv")?.classList.add("open")));
+    $("#ok").onclick = closeOv;
+  };
+  route.redraw = () => { if (game) { setLang(LANG); render(); } };
   unsub = db.watch(gid, (g, sl, e) => {
     clearTimeout(timer);
-    if (e) { console.error(e); msg("مش قادرين نوصل للقرعة", "اتأكد من النت وجرب تاني."); return; }
-    if (!g) { msg("القرعة دي مش موجودة", DEMO ? "النسخة التجريبية بتشتغل على نفس الجهاز اللي اتعملت عليه القرعة بس." : "ممكن اللينك يكون ناقص. اطلب اللينك تاني من المنظّم."); return; }
+    if (e) { console.error(e); msg(t("netErr"), t("netErrSub")); return; }
+    if (!g) { msg(t("notFound"), t("badLinkSub")); return; }
     first = false; game = g; slots = sl;
+    if (!langSet) { langSet = true; if (!ls.get("ss-lang", null) && g.lang) setLang(g.lang); applyTheme(g.theme); }
+    if (g.music && !musicHooked) {
+      musicHooked = true; musAllowed = true; musUi();
+      const startMusic = () => { removeEventListener("pointerdown", startMusic); if (!ls.get("ss-mute", false) && !Music.on && route.current === gid) Music.play(THEME); };
+      addEventListener("pointerdown", startMusic);
+    }
     if (ov.hidden) render();
   });
 }
-function reveal(name, target, game) {
-  ov.hidden = false;
-  ov.innerHTML = `<div class="rv" role="dialog" aria-modal="true" aria-label="النتيجة"><div class="box">${gift(false)}</div>
-    <div class="tagc"><small>${esc(name)}، إنت هتجيب هدية لـ</small><strong>${esc(target)}</strong><div class="tags">${infoTags(game)}</div>
-    <div class="note">الاسم ده مش هيظهر تاني لأي حد، ولا ليك. احفظه دلوقتي أو خد سكرين شوت، ومتقولش لحد!</div>
-    <button class="btn big" id="ok">حفظت الاسم، اقفل</button></div></div>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => $(".rv").classList.add("open")));
-  $("#ok").onclick = closeOv;
-}
-function closeOv() { ov.hidden = true; ov.innerHTML = ""; route.again?.(); }
+function closeOv() { ov.hidden = true; ov.innerHTML = ""; route.redraw?.(); }
 
-/* ---------- router ---------- */
-const route = () => {
-  unsub?.(); unsub = null; closeOvSilent();
+/* ================= التنقل ================= */
+function route() {
+  unsub?.(); unsub = null; ov.hidden = true; ov.innerHTML = ""; route.redraw = null;
   const h = decodeURIComponent(location.hash.slice(1));
   const m = h.match(/^([\w-]{10,40})\.([\w-]{16,40})$/);
-  route.again = null;
-  if (m) { route.again = () => route.redraw?.(); drawPage(m[1], m[2]); }
-  else home();
+  if (Music.on) Music.stop();
+  if (m) { route.current = m[1]; setLang(ls.get("ss-lang", null) || LANG); drawPage(m[1], m[2]); }
+  else { route.current = null; setLang(LANG); home(); }
   scrollTo(0, 0);
-};
-function closeOvSilent() { ov.hidden = true; ov.innerHTML = ""; }
+}
 addEventListener("hashchange", route);
 $("#homeLink").onclick = e => { e.preventDefault(); history.pushState(null, "", location.pathname + location.search); route(); };
 addEventListener("popstate", route);

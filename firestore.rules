@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{gid} {
+      // أي حد معاه اللينك يقرأ القرعة بتاعته بس، ومحدش يقدر يعرض كل القرعات
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.resource.data.keys().hasOnly(['title','budget','date','count','createdAt','theme','lang','music','mode','per','extra'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+        && request.resource.data.budget is string && request.resource.data.budget.size() <= 40
+        && request.resource.data.date is string && request.resource.data.date.size() <= 10
+        && request.resource.data.count is int && request.resource.data.count >= 3 && request.resource.data.count <= 20
+        && request.resource.data.get('theme', 'pine') is string && request.resource.data.get('theme', 'pine').size() <= 20
+        && request.resource.data.get('lang', 'ar') in ['ar', 'en']
+        && request.resource.data.get('music', true) is bool
+        && request.resource.data.get('mode', 'once') in ['once', 'again']
+        && request.resource.data.get('per', 1) is int && request.resource.data.get('per', 1) >= 1 && request.resource.data.get('per', 1) <= 3
+        && request.resource.data.get('extra', {}) is map;
+      allow update, delete: if false;
+
+      match /slots/{sid} {
+        allow get, list: if true;
+        // الأسامي تتضاف بس وقت إنشاء القرعة نفسها
+        allow create: if !exists(/databases/$(database)/documents/games/$(gid))
+          && existsAfter(/databases/$(database)/documents/games/$(gid))
+          && request.resource.data.keys().hasOnly(['i','name','claimed','iv','ct'])
+          && request.resource.data.claimed == false
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24;
+        // الاسم يتقفل مرة واحدة بس، ومينفعش يتفتح تاني
+        allow update: if resource.data.claimed == false
+          && request.resource.data.claimed == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed','claimedAt','pin'])
+          && request.resource.data.get('pin', '') is string && request.resource.data.get('pin', '').size() <= 64;
+        allow delete: if false;
+      }
+    }
+  }
+}

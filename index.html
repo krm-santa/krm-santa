@@ -202,6 +202,8 @@ details.set[open]{padding-bottom:14px}
 .toast.bad{background:var(--err)}
 .toast[hidden]{display:none}
 footer{text-align:center;color:var(--soft);opacity:.75;font-size:13px;padding:8px 16px 26px;letter-spacing:.02em}
+.cred{margin-top:6px;font-size:11px}.cred summary{cursor:pointer;list-style:none;opacity:.8}.cred summary::-webkit-details-marker{display:none}
+.cred ul{list-style:none;padding:0;margin:6px 0 2px;line-height:1.7}.cred a{color:inherit}
 .spin{display:inline-block;width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -265,7 +267,7 @@ ar: {
   lockMsg: 'سحبت من الموبايل ده باسم {n}.', allDone: 'كل الناس سحبت!',
   budgetTag: 'الميزانية: <b>{v}</b>', dateTag: 'التبادل: <b>{v}</b>',
   badLink: 'اللينك ده مش مظبوط', badLinkSub: 'اطلب اللينك تاني من المنظّم.', notFound: 'القرعة دي مش موجودة', netErr: 'مش قادرين نوصل', netErrSub: 'اتأكد من النت وجرب تاني.', slow: 'النت بطيء', slowSub: 'اقفل الصفحة وافتحها تاني.', home: 'الرئيسية', loading: 'لحظة…',
-  dev: 'المطوّر K R M', demo: 'نسخة تجريبية', remove: 'شيل', lang: 'EN', music: 'موسيقى', langName: 'English'
+  dev: 'المطوّر K R M', credits: 'الموسيقى', musFail: 'الموسيقى مش راضية تشتغل دلوقتي', demo: 'نسخة تجريبية', remove: 'شيل', lang: 'EN', music: 'موسيقى', langName: 'English'
 },
 en: {
   brand: 'Secret <span>Santa</span>', brandTxt: 'Secret Santa', heroSub: 'A gift draw where nobody knows who got whom.',
@@ -287,7 +289,7 @@ en: {
   lockMsg: 'This phone already drew as {n}.', allDone: 'Everyone has drawn!',
   budgetTag: 'Budget: <b>{v}</b>', dateTag: 'Exchange: <b>{v}</b>',
   badLink: 'This link isn’t right', badLinkSub: 'Ask the organizer to send it again.', notFound: 'This draw doesn’t exist', netErr: 'Can’t connect', netErrSub: 'Check your connection and try again.', slow: 'Slow connection', slowSub: 'Close the page and open it again.', home: 'Home', loading: 'One moment…',
-  dev: 'Made by K R M', demo: 'Demo', remove: 'Remove', lang: 'ع', music: 'Music', langName: 'العربية'
+  dev: 'Made by K R M', credits: 'Music', musFail: 'Music could not load right now', demo: 'Demo', remove: 'Remove', lang: 'ع', music: 'Music', langName: 'العربية'
 }};
 let LANG = ls.get("ss-lang", null) || "ar";
 const t = (k, v = {}) => (T[LANG][k] ?? T.ar[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
@@ -446,7 +448,7 @@ function applyTheme(key) {
   $('meta[name="theme-color"]').content = th.v.sky1;
   $("#scene").innerHTML = (th.moon ? `<i class="moon ${th.moon}"></i>` : "") + sceneSvg(th);
   drawDeco(th);
-  if (Music.on && Music.key !== THEME && Music.ctx) Music.play(THEME);
+  if (Music.on && Music.key !== THEME) Music.play(THEME);
 }
 function drawDeco(th) {
   const g = $("#deco"), cols = th.colors, n = 22;
@@ -469,75 +471,43 @@ function drawDeco(th) {
   $("#fx").innerHTML = th.fx ? Array.from({ length: 34 }, () => { const r = Math.random; return `<b style="left:${F(r() * 100)}%;--s:${F(3 + r() * 5)}px;--t:${F(9 + r() * 10)}s;--d:-${F(r() * 18)}s;--x:${Math.round(r() * 60 - 30)}px;opacity:${(.35 + r() * .5).toFixed(2)}"></b>`; }).join("") : "";
 }
 
-/* ================= الموسيقى (بتتعزف على الجهاز، ألحان تراثية وألحان أصلية) ================= */
+/* ================= الموسيقى (تسجيلات حقيقية مجانية من Wikimedia Commons) ================= */
+const WM = "https://upload.wikimedia.org/wikipedia/commons/", WP = "https://commons.wikimedia.org/wiki/File:";
 const SONGS = {
-  jingle: { tempo: 150, inst: "bell", perc: "S.S.S.S.", notes: "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4 R:2" },
-  joy: { tempo: 116, inst: "bell", perc: "", notes: "C6:1 B5:.75 A5:.25 G5:1.5 F5:.5 E5:1 D5:1 C5:1.5 G5:.5 A5:1.5 A5:.5 B5:1.5 B5:.5 C6:2.5 R:.5 C6:.5 C6:.5 B5:.5 A5:.5 G5:.5 G5:.75 F5:.25 E5:.5 C6:.5 C6:.5 B5:.5 A5:.5 G5:.5 G5:.75 F5:.25 E5:.5 E5:.5 E5:.5 E5:.5 E5:.5 E5:.25 F5:.25 G5:1.5 F5:.25 E5:.25 D5:.5 D5:.5 D5:.5 D5:.25 E5:.25 F5:1.5 E5:.25 D5:.25 C5:.5 C6:1 A5:.5 G5:.75 F5:.25 E5:.5 F5:.5 E5:1 D5:1 C5:2 R:1" },
-  silent: { tempo: 96, inst: "box", perc: "", notes: "G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6" },
-  wewish: { tempo: 170, inst: "box", perc: "", notes: "G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:2 R:2" },
-  deck: { tempo: 128, inst: "marimba", perc: "", notes: "G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 R:2" },
-  hijaz: { tempo: 104, inst: "pluck", perc: "D.T.T.D.T.", notes: "D5:.5 Eb5:.5 F#5:1 G5:.5 F#5:.5 Eb5:1 D5:.5 Eb5:.5 F#5:.5 G5:.5 A5:2 Bb5:.5 A5:.5 G5:.5 F#5:.5 G5:1 F#5:.5 Eb5:.5 D5:3 R:1 A4:.5 D5:.5 Eb5:.5 D5:.5 F#5:1 Eb5:1 D5:.5 C5:.5 Bb4:.5 C5:.5 D5:2 G5:.5 F#5:.5 Eb5:.5 F#5:.5 G5:.5 A5:.5 G5:.5 F#5:.5 Eb5:1 D5:3" },
-  party: { tempo: 132, inst: "chip", perc: "D.TSD.TS", notes: "C5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1 F5:.5 A5:.5 C6:.5 A5:.5 G5:2 E5:.5 G5:.5 C6:.5 G5:.5 F5:.5 E5:.5 D5:1 C5:.5 D5:.5 E5:.5 G5:.5 C5:2 C5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1 F5:.5 A5:.5 C6:.5 D6:.5 C6:2 B5:.5 G5:.5 A5:.5 B5:.5 C6:1 G5:1 E5:.5 D5:.5 E5:.5 D5:.5 C5:2" }
+  jingle: { t: "Jingle Bells", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "4/4d/Jingle_Bells_%28ISRC_USUAN1100187%29.mp3" },
+  joy: { t: "Joy to the World", by: "U.S. Air Force Band of Mid-America", lic: "Public domain", f: "f/f1/Joy_to_the_World_%282020%29_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3" },
+  silent: { t: "Silent Night", by: "Singing Sergeants, U.S. Air Force Band", lic: "Public domain", f: "b/b8/Silent_Night_%281990%29_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" },
+  wewish: { t: "We Wish You a Merry Christmas", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "a/a6/We_Wish_you_a_Merry_Christmas_%28ISRC_USUAN1100369%29.mp3" },
+  deck: { t: "Deck the Halls", by: "U.S. Air Force Band", lic: "Public domain", f: "5/53/Deck_the_Halls_%28USAFB_Concert_Band%29.ogg", tr: 1 },
+  hijaz: { t: "Desert City", by: "Kevin MacLeod", lic: "CC BY 3.0", f: "3/30/Desert_City_%28ISRC_USUAN1100564%29.mp3" },
+  party: { t: "Monkeys Spinning Monkeys", by: "Kevin MacLeod", lic: "CC BY 4.0", f: "4/47/Kevin_MacLeod_~_Monkeys_Spinning_Monkeys.ogg", tr: 1 }
 };
-const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const parse = s => s.split(/\s+/).map(x => { const [n, b] = x.split(":"); const m = n.match(/^([A-G])(#|b)?(\d)$/); return { b: +b, f: m ? 440 * 2 ** ((12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) - 69) / 12) : 0 }; });
-const INST = {
-  bell: { w: ["sine", "triangle"], m: [1, 2], g: [.6, .22], dec: 1.3 },
-  box: { w: ["sine", "sine"], m: [2, 4], g: [.55, .12], dec: .9 },
-  marimba: { w: ["sine", "sine"], m: [1, 4], g: [.75, .08], dec: .5 },
-  pluck: { w: ["sawtooth", "triangle"], m: [1, 2], g: [.22, .22], dec: .55, lp: 1700 },
-  chip: { w: ["square", "triangle"], m: [1, .5], g: [.11, .35], dec: .3, lp: 2800 }
-};
+const songSrc = s => { const n = s.f.split("/").pop(); return s.tr ? [WM + "transcoded/" + s.f + "/" + n + ".mp3", WM + s.f] : [WM + s.f]; };
+const songPage = s => WP + s.f.split("/").pop();
 const Music = {
-  ctx: null, master: null, timer: null, key: null, noise: null,
-  get on() { return !!this.timer; },
-  ensure() {
-    if (!this.ctx) {
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-      const c = this.ctx = new C();
-      this.master = c.createGain(); this.master.gain.value = .15;
-      const dl = c.createDelay(); dl.delayTime.value = .27; const fb = c.createGain(); fb.gain.value = .2;
-      this.master.connect(c.destination); this.master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(c.destination);
-      const buf = c.createBuffer(1, c.sampleRate * .3, c.sampleRate), ch = buf.getChannelData(0);
-      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-      this.noise = buf;
-    }
-    if (this.ctx.state === "suspended") this.ctx.resume();
-    return true;
-  },
-  voice(p, f, t) {
-    const c = this.ctx, g = c.createGain(); g.connect(this.master);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + p.dec);
-    let out = g;
-    if (p.lp) { const fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = p.lp; fl.connect(g); out = fl; }
-    p.w.forEach((w, i) => { const o = c.createOscillator(), og = c.createGain(); o.type = w; o.frequency.value = f * p.m[i]; og.gain.value = p.g[i]; o.connect(og); og.connect(out); o.start(t); o.stop(t + p.dec + .05); });
-  },
-  drum(k, t) {
-    const c = this.ctx, g = c.createGain(); g.connect(this.master);
-    if (k === "D") {
-      const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .2);
-      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); o.start(t); o.stop(t + .3);
-    } else {
-      const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = this.noise; f.type = "highpass"; f.frequency.value = k === "T" ? 2200 : 6500;
-      const v = k === "T" ? .32 : .12, d = k === "T" ? .09 : .05;
-      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); s.start(t); s.stop(t + d + .02);
-    }
-  },
+  el: null, key: null, playing: false, fade: null,
+  get on() { return this.playing; },
   play(key) {
-    if (!this.ensure()) return;
+    const s = SONGS[THEMES[key].song]; if (!s) return;
     this.stop(true);
-    const s = SONGS[THEMES[key].song], spb = 60 / s.tempo, notes = parse(s.notes), p = INST[s.inst];
-    this.key = key;
-    let i = 0, nt = this.ctx.currentTime + .12, pi = 0, pt = nt;
-    const tick = () => {
-      const lim = this.ctx.currentTime + .4;
-      while (nt < lim) { const n = notes[i]; if (n.f) this.voice(p, n.f, nt); nt += n.b * spb; i = (i + 1) % notes.length; }
-      if (s.perc) while (pt < lim) { const k = s.perc[pi % s.perc.length]; if (k !== ".") this.drum(k, pt); pt += spb / 2; pi++; }
-    };
-    tick(); this.timer = setInterval(tick, 90);
+    const a = this.el = new Audio();
+    a.loop = true; a.preload = "auto"; a.volume = 0;
+    const srcs = songSrc(s); let si = 0;
+    a.src = srcs[0];
+    a.onerror = () => { if (a !== this.el) return; if (++si < srcs.length) { a.src = srcs[si]; a.play().catch(() => {}); } else { this.stop(); toast(t("musFail"), true); } };
+    this.key = key; this.playing = true;
+    a.play().then(() => {
+      if (a !== this.el) return;
+      clearInterval(this.fade);
+      this.fade = setInterval(() => { a.volume = Math.min(.55, a.volume + .05); if (a.volume >= .55) clearInterval(this.fade); }, 80);
+    }).catch(e => { if (a === this.el && e && e.name === "NotAllowedError") this.stop(); });
     musUi();
   },
-  stop(quiet) { clearInterval(this.timer); this.timer = null; this.key = null; if (!quiet) musUi(); }
+  stop(quiet) {
+    clearInterval(this.fade);
+    if (this.el) { const a = this.el; this.el = null; a.onerror = null; a.pause(); a.removeAttribute("src"); a.load(); }
+    this.playing = false; this.key = null; if (!quiet) musUi();
+  }
 };
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -562,7 +532,7 @@ function setLang(l, save) {
   document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   $("#homeLink").innerHTML = t("brand");
   $("#lngBtn").textContent = t("lang"); $("#lngBtn").setAttribute("aria-label", t("langName"));
-  $("#foot").textContent = t("dev");
+  $("#foot").innerHTML = `<div>${t("dev")}</div><details class="cred"><summary>♪ ${t("credits")}</summary><ul dir="ltr">${Object.values(SONGS).map(x => `<li><a href="${songPage(x)}" target="_blank" rel="noopener">${x.t}</a> — ${x.by} · ${x.lic}</li>`).join("")}</ul><div dir="ltr">via Wikimedia Commons</div></details>`;
   $("#demoTag").textContent = t("demo"); $("#demoTag").hidden = !DEMO;
   musUi();
 }
